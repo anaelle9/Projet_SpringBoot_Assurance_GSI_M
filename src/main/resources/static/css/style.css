@@ -1,0 +1,576 @@
+/* ===== Base & Reset (Charte contrats.jsp & dashboard.jsp) ===== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+body {
+    background-color: #f8fafc;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+/* ===== Barre de navigation ===== */
+.navbar {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.navbar-brand {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.nav-links a,
+.nav-link {
+    color: #334155;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background-color 0.2s, color 0.2s;
+}
+.nav-links a:hover,
+.nav-link:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    text-decoration: none;
+}
+.nav-links a.active,
+.nav-link.active {
+    background-color: #e0e7ff;
+    color: #3730a3;
+}
+.btn-logout,
+.nav-links a.btn-logout {
+    background-color: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-block;
+    transition: all 0.2s ease-in-out;
+}
+.btn-logout:hover,
+.nav-links a.btn-logout:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* ===== Conteneurs & Cartes ===== */
+.container {
+    max-width: 960px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+.container.wide {
+    max-width: 1100px;
+}
+.card,
+.profile-card,
+.actions-card {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 28px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    margin-bottom: 24px;
+}
+.card h2,
+.actions-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 16px;
+}
+.card h3,
+.section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 18px 0 12px;
+}
+.header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.page-title,
+.welcome-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+.page-subtitle,
+.welcome-subtitle,
+.muted {
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* ===== Boutons ===== */
+.btn-action,
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    background-color: #2563eb;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.btn-action:hover,
+.btn-primary:hover {
+    background-color: #1d4ed8;
+}
+.btn-action-secondary,
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    background-color: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+.btn-action-secondary:hover,
+.btn-secondary:hover {
+    background-color: #e2e8f0;
+    color: #0f172a;
+}
+.btn-resilier {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-resilier:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+.btn-danger {
+    background-color: #dc2626;
+    color: #ffffff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-danger:hover {
+    background-color: #b91c1c;
+}
+.btn-small {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+.action-links,
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+/* ===== Alertes & États vides ===== */
+.alert {
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+.alert-success {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+.alert-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+.empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: #64748b;
+    font-size: 15px;
+    background-color: #f8fafc;
+    border-radius: 8px;
+    border: 1px dashed #cbd5e1;
+}
+
+/* ===== Tableaux (style exact de contrats.jsp) ===== */
+.table-wrap {
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+th, td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    vertical-align: middle;
+}
+th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+tr:hover td {
+    background-color: #f8fafc;
+}
+tr.ligne-active td {
+    background-color: #eef2ff;
+}
+
+/* ===== Badges (Contrats, Paiements, Sinistres, Rôles) ===== */
+.badge,
+.role-badge {
+    display: inline-block;
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.role-badge,
+.badge-DECLARE {
+    background-color: #e0e7ff;
+    color: #3730a3;
+}
+.badge-ACTIF,
+.badge-VALIDE,
+.badge-ACCEPTE {
+    background-color: #dcfce7;
+    color: #166534;
+}
+.badge-EN_ATTENTE,
+.badge-EN_ANALYSE {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+.badge-SUSPENDU,
+.badge-RESILIE,
+.badge-EXPIRE,
+.badge-ECHOUE,
+.badge-REMBOURSE,
+.badge-REFUSE {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+.badge-INDEMNISE {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+/* ===== Formulaires ===== */
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 180px;
+    flex: 1;
+    margin-bottom: 16px;
+}
+.form-row .form-group {
+    margin-bottom: 0;
+}
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+.form-control {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #1e293b;
+    background-color: #ffffff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+textarea.form-control {
+    resize: vertical;
+    font-family: inherit;
+}
+
+/* ===== Grilles d'informations (Dashboard & Sinistres) ===== */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 16px 0 20px;
+}
+.info-item {
+    display: block;
+    background-color: #f8fafc;
+    border: 1px solid #f1f5f9;
+    padding: 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+}
+a.info-item:hover {
+    border-color: #cbd5e1;
+}
+.info-item.active {
+    background-color: #e0e7ff;
+    border-color: #c7d2fe;
+}
+.info-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.info-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+/* ===== Cartes d'offres (souscrire.jsp) ===== */
+.offers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+.offer-card {
+    background-color: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.offer-card:hover {
+    border-color: #93c5fd;
+    background-color: #ffffff;
+}
+.offer-header {
+    font-weight: 700;
+    font-size: 16px;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.offer-price {
+    font-size: 20px;
+    font-weight: 700;
+    color: #2563eb;
+    margin: 10px 0 8px;
+}
+.offer-desc {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.4;
+}
+.garanties-list {
+    margin-top: 12px;
+    padding-left: 18px;
+    font-size: 13px;
+    color: #334155;
+}
+.garanties-list li {
+    margin-bottom: 4px;
+}
+
+/* ===== Page de connexion (login.jsp) ===== */
+body.login-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.login-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 400px;
+    padding: 36px 32px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+.login-header {
+    margin-bottom: 24px;
+    text-align: center;
+}
+.login-header h2 {
+    font-size: 24px;
+    color: #0f172a;
+    font-weight: 700;
+}
+.login-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 6px;
+}
+.btn-submit {
+    width: 100%;
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-top: 8px;
+}
+.btn-submit:hover {
+    background-color: #1d4ed8;
+}
+
+/* ===== Quittance & Sinistres spécifiques ===== */
+.quittance {
+    max-width: 600px;
+    margin: 0 auto;
+}
+dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 10px 20px;
+}
+dt {
+    font-weight: 600;
+    color: #334155;
+}
+dd {
+    margin: 0;
+}
+.texte-bloc {
+    white-space: pre-line;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #334155;
+    background-color: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+}
+.decision-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+.decision {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.decision h3 {
+    margin: 0;
+}
+.decision-ok {
+    border-top: 4px solid #16a34a;
+}
+.decision-ko {
+    border-top: 4px solid #dc2626;
+}
+.decision button {
+    align-self: flex-start;
+}
+
+/* ===== Responsive & Impression ===== */
+@media (max-width: 600px) {
+    .navbar {
+        padding: 14px 16px;
+    }
+    .card,
+    .profile-card,
+    .actions-card {
+        padding: 20px;
+    }
+}
+@media print {
+    .no-print {
+        display: none;
+    }
+    body {
+        background: #ffffff;
+    }
+    .card {
+        box-shadow: none;
+        border: none;
+    }
+}

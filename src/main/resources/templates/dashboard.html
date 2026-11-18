@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord - Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">
+            Portail Assurance
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-logout">
+                Se déconnecter
+            </button>
+        </form>
+    </nav>
+
+    <div class="container">
+        <div class="profile-card">
+            <h1 class="welcome-title">Bienvenue, <span th:text="${utilisateur != null ? utilisateur.prenom + ' ' + utilisateur.nom : ''}">Utilisateur</span></h1>
+            <p class="welcome-subtitle">Espace personnel et gestion de session active</p>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Identifiant / Rôle</div>
+                    <div class="info-value">
+                        <span class="role-badge" th:text="${utilisateur != null && utilisateur.role != null ? utilisateur.role.name() : '-'}">-</span>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Adresse email</div>
+                    <div class="info-value" th:text="${utilisateur != null ? utilisateur.email : ''}">email@exemple.com</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions-card">
+            <h2 class="actions-title">Services disponibles</h2>
+            <div class="action-links">
+
+                <th:block th:if="${utilisateur != null && utilisateur.role.name() == 'CLIENT'}">
+                    <a th:href="@{/client/paiements}" class="btn-action">
+                        Mes paiements &amp; quittances
+                    </a>
+                    <a th:href="@{/client/contrats}" class="btn-action btn-action-secondary">
+                        Mes contrats
+                    </a>
+                </th:block>
+
+                <th:block th:if="${utilisateur != null && utilisateur.role.name() == 'AGENT'}">
+                    <a th:href="@{/agent/remboursements}" class="btn-action">
+                        Gestion des remboursements
+                    </a>
+                    <a th:href="@{/agent/sinistres}" class="btn-action btn-action-secondary">
+                        Gestion des sinistres
+                    </a>
+                </th:block>
+
+                <th:block th:if="${utilisateur != null && utilisateur.role.name() == 'ADMIN'}">
+                    <a th:href="@{/admin/utilisateurs}" class="btn-action">
+                        Administration des utilisateurs
+                    </a>
+                    <a th:href="@{/agent/remboursements}" class="btn-action btn-action-secondary">
+                        Accès remboursements
+                    </a>
+                    <a th:href="@{/agent/sinistres}" class="btn-action btn-action-secondary">
+                        Accès sinistres
+                    </a>
+                </th:block>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
