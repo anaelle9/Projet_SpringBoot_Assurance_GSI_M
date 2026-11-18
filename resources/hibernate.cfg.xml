@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+    "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+    "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+        <!-- Paramètres JDBC -->
+        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+        <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/assurance_db?createDatabaseIfNotExist=true&amp;useSSL=false&amp;serverTimezone=UTC</property>
+        <property name="hibernate.connection.username">root</property>
+        <property name="hibernate.connection.password">cytech0001</property>
+
+        <!-- Dialecte MySQL pour Hibernate 6 -->
+        <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
+
+        <!-- Mise a jour automatique de la BDD -->
+        <property name="hibernate.hbm2ddl.auto">update</property>
+
+        <!-- Affichage SQL -->
+        <property name="hibernate.show_sql">true</property>
+        <property name="hibernate.format_sql">true</property>
+
+        <!-- Entites du modele -->
+        <mapping class="com.assurance.model.Utilisateur"/>
+        <mapping class="com.assurance.model.Client"/>
+        <mapping class="com.assurance.model.Agent"/>
+        <mapping class="com.assurance.model.Administrateur"/>
+        <mapping class="com.assurance.model.TypeAssurance"/>
+        <mapping class="com.assurance.model.Garantie"/>
+        <mapping class="com.assurance.model.Contrat"/>
+        <mapping class="com.assurance.model.Sinistre"/>
+        <mapping class="com.assurance.model.Paiement"/>
+    </session-factory>
+</hibernate-configuration>
