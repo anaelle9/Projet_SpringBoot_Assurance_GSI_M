@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Souscrire un contrat - Portail Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand">Portail Assurance</a>
+        <div class="nav-links">
+            <a th:href="@{/dashboard}" class="nav-link">Tableau de bord</a>
+            <a th:href="@{/client/contrats}" class="nav-link active">Mes contrats</a>
+            <a th:href="@{/client/paiements}" class="nav-link">Mes paiements</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn-logout">Se déconnecter</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Souscrire un nouveau contrat</h1>
+                    <p class="page-subtitle">Sélectionnez une formule d'assurance adaptée à vos besoins</p>
+                </div>
+                <a th:href="@{/client/contrats}" class="btn-action btn-action-secondary">
+                    Retour à mes contrats
+                </a>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div th:if="${#lists.isEmpty(typesAssurance)}" class="alert alert-error">
+                Aucune formule d'assurance n'est actuellement disponible au catalogue.
+            </div>
+
+            <form th:if="${!#lists.isEmpty(typesAssurance)}" th:action="@{/client/souscrire}" method="post">
+                <h2 class="section-title">1. Choisissez votre formule d'assurance</h2>
+                <div class="offers-grid">
+                    <label class="offer-card" th:each="t, iterStat : ${typesAssurance}">
+                        <div>
+                            <div class="offer-header">
+                                <input type="radio" name="typeAssuranceId" th:value="${t.id}"
+                                       th:checked="${iterStat.index == 0}" required>
+                                <span th:text="${t.nom}">Assurance Auto</span>
+                            </div>
+                            <div class="offer-price"
+                                 th:text="${#numbers.formatDecimal(t.prixDeBase, 1, 2, 'POINT') + ' € / an'}">
+                                450.00 € / an
+                            </div>
+                            <p class="offer-desc" th:text="${t.description}">Description</p>
+
+                            <ul class="garanties-list" th:if="${!#lists.isEmpty(t.garanties)}">
+                                <li th:each="g : ${t.garanties}"
+                                    th:text="${g.nom + ' (plafond : ' + #numbers.formatDecimal(g.montantPlafond, 1, 0) + ' €)'}">
+                                    Responsabilité civile
+                                </li>
+                            </ul>
+                        </div>
+                    </label>
+                </div>
+
+                <h2 class="section-title">2. Durée d'engagement</h2>
+                <div class="form-group" style="max-width: 320px;">
+                    <label for="dureeMois">Durée initiale du contrat</label>
+                    <select id="dureeMois" name="dureeMois" class="form-control">
+                        <option value="12" selected>1 an (12 mois)</option>
+                        <option value="24">2 ans (24 mois)</option>
+                        <option value="36">3 ans (36 mois)</option>
+                    </select>
+                </div>
+
+                <div class="action-links">
+                    <button type="submit" class="btn-action">Valider la souscription</button>
+                    <a th:href="@{/client/contrats}" class="btn-action btn-action-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

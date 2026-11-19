@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Contrats - Portail Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand">Portail Assurance</a>
+        <div class="nav-links">
+            <a th:href="@{/dashboard}" class="nav-link">Tableau de bord</a>
+            <a th:href="@{/client/contrats}" class="nav-link active">Mes contrats</a>
+            <a th:href="@{/client/paiements}" class="nav-link">Mes paiements</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn-logout">Se déconnecter</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Mes contrats d'assurance</h1>
+                    <p class="page-subtitle">Consultez vos polices d'assurance et souscrivez une nouvelle couverture</p>
+                </div>
+                <a th:href="@{/client/souscrire}" class="btn-action">
+                    + Souscrire un contrat
+                </a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(contrats)}" class="empty-state">
+                Vous n'avez aucun contrat d'assurance pour le moment.
+            </div>
+
+            <div th:if="${!#lists.isEmpty(contrats)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N° Contrat</th>
+                            <th>Formule</th>
+                            <th>Date début</th>
+                            <th>Date fin</th>
+                            <th>Prime annuelle</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${contrats}">
+                            <td><strong th:text="${c.numeroContrat}">CT-2026-001</strong></td>
+                            <td th:text="${c.typeAssurance != null ? c.typeAssurance.nom : '-'}">Auto</td>
+                            <td th:text="${c.dateDebut != null ? #temporals.format(c.dateDebut, 'dd/MM/yyyy') : '-'}">01/01/2026</td>
+                            <td th:text="${c.dateFin != null ? #temporals.format(c.dateFin, 'dd/MM/yyyy') : '-'}">31/12/2026</td>
+                            <td><strong th:text="${#numbers.formatDecimal(c.prime, 1, 2, 'POINT') + ' €'}">450.00 €</strong></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="' badge-' + ${c.statut != null ? c.statut.name() : 'EN_ATTENTE'}"
+                                      th:text="${c.statut != null ? c.statut.name() : 'EN_ATTENTE'}">ACTIF</span>
+                            </td>
+                            <td>
+                                <form th:if="${c.statut != null && (c.statut.name() == 'ACTIF' || c.statut.name() == 'EN_ATTENTE')}"
+                                      th:action="@{/client/contrats/resilier}" method="post" style="display:inline;"
+                                      onsubmit="return confirm('Confirmer la résiliation de ce contrat ?');">
+                                    <input type="hidden" name="contratId" th:value="${c.id}">
+                                    <button type="submit" class="btn-resilier">Résilier</button>
+                                </form>
+                                <span th:unless="${c.statut != null && (c.statut.name() == 'ACTIF' || c.statut.name() == 'EN_ATTENTE')}"
+                                      style="color: #94a3b8; font-size: 12px;">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
