@@ -20,7 +20,7 @@
         </div>
     </nav>
 
-    <div class="container">
+    <div class="container wide">
         <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
         <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
@@ -28,7 +28,7 @@
             <div class="header-row">
                 <div>
                     <h1 class="page-title">Mes contrats d'assurance</h1>
-                    <p class="page-subtitle">Consultez vos polices d'assurance et souscrivez une nouvelle couverture</p>
+                    <p class="page-subtitle">Consultez vos polices, leurs garanties incluses, ou renouvelez/résiliez un contrat</p>
                 </div>
                 <a th:href="@{/client/souscrire}" class="btn-action">
                     + Souscrire un contrat
@@ -45,19 +45,31 @@
                         <tr>
                             <th>N° Contrat</th>
                             <th>Formule</th>
-                            <th>Date début</th>
-                            <th>Date fin</th>
-                            <th>Prime annuelle</th>
+                            <th>Garanties associées</th>
+                            <th>Période</th>
+                            <th>Prime</th>
                             <th>Statut</th>
-                            <th>Action</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="c : ${contrats}">
                             <td><strong th:text="${c.numeroContrat}">CT-2026-001</strong></td>
                             <td th:text="${c.typeAssurance != null ? c.typeAssurance.nom : '-'}">Auto</td>
-                            <td th:text="${c.dateDebut != null ? #temporals.format(c.dateDebut, 'dd/MM/yyyy') : '-'}">01/01/2026</td>
-                            <td th:text="${c.dateFin != null ? #temporals.format(c.dateFin, 'dd/MM/yyyy') : '-'}">31/12/2026</td>
+                            <td>
+                                <ul class="garanties-list" style="margin-top:0;" th:if="${!#lists.isEmpty(c.garanties)}">
+                                    <li th:each="g : ${c.garanties}"
+                                        th:text="${g.nom + ' (' + #numbers.formatDecimal(g.montantPlafond, 1, 0) + ' €)'}">
+                                        Responsabilité civile
+                                    </li>
+                                </ul>
+                                <span class="muted" th:if="${#lists.isEmpty(c.garanties)}">Aucune garantie</span>
+                            </td>
+                            <td>
+                                <span th:text="${c.dateDebut != null ? #temporals.format(c.dateDebut, 'dd/MM/yyyy') : '-'}">01/01/2026</span>
+                                &rarr;
+                                <span th:text="${c.dateFin != null ? #temporals.format(c.dateFin, 'dd/MM/yyyy') : '-'}">31/12/2026</span>
+                            </td>
                             <td><strong th:text="${#numbers.formatDecimal(c.prime, 1, 2, 'POINT') + ' €'}">450.00 €</strong></td>
                             <td>
                                 <span class="badge"
@@ -65,14 +77,22 @@
                                       th:text="${c.statut != null ? c.statut.name() : 'EN_ATTENTE'}">ACTIF</span>
                             </td>
                             <td>
-                                <form th:if="${c.statut != null && (c.statut.name() == 'ACTIF' || c.statut.name() == 'EN_ATTENTE')}"
-                                      th:action="@{/client/contrats/resilier}" method="post" style="display:inline;"
-                                      onsubmit="return confirm('Confirmer la résiliation de ce contrat ?');">
-                                    <input type="hidden" name="contratId" th:value="${c.id}">
-                                    <button type="submit" class="btn-resilier">Résilier</button>
-                                </form>
-                                <span th:unless="${c.statut != null && (c.statut.name() == 'ACTIF' || c.statut.name() == 'EN_ATTENTE')}"
-                                      style="color: #94a3b8; font-size: 12px;">-</span>
+                                <div class="action-links">
+                                    <form th:if="${c.statut != null && (c.statut.name() == 'ACTIF' || c.statut.name() == 'EXPIRE')}"
+                                          th:action="@{/client/contrats/renouveler}" method="post" style="display:inline;"
+                                          onsubmit="return confirm('Renouveler ce contrat pour 1 an supplémentaire ?');">
+                                        <input type="hidden" name="contratId" th:value="${c.id}">
+                                        <button type="submit" class="btn-action-secondary btn-small">Renouveler</button>
+                                    </form>
+                                    <form th:if="${c.statut != null && (c.statut.name() == 'ACTIF' || c.statut.name() == 'EN_ATTENTE')}"
+                                          th:action="@{/client/contrats/resilier}" method="post" style="display:inline;"
+                                          onsubmit="return confirm('Confirmer la résiliation de ce contrat ?');">
+                                        <input type="hidden" name="contratId" th:value="${c.id}">
+                                        <button type="submit" class="btn-resilier">Résilier</button>
+                                    </form>
+                                    <span th:if="${c.statut != null && c.statut.name() != 'ACTIF' && c.statut.name() != 'EN_ATTENTE' && c.statut.name() != 'EXPIRE'}"
+                                          style="color: #94a3b8; font-size: 12px;">-</span>
+                                </div>
                             </td>
                         </tr>
                     </tbody>

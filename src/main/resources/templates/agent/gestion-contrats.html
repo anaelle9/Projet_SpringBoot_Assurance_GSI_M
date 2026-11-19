@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des contrats - Portail Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand">Portail Assurance</a>
+        <div class="nav-links">
+            <a th:href="@{/dashboard}" class="nav-link">Tableau de bord</a>
+            <a th:href="@{/agent/contrats}" class="nav-link active">Contrats</a>
+            <a th:href="@{/agent/sinistres}" class="nav-link">Sinistres</a>
+            <a th:href="@{/agent/remboursements}" class="nav-link">Remboursements</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn-logout">Se déconnecter</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container wide">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Gestion des contrats &amp; garanties</h1>
+                    <p class="page-subtitle">Recherchez un contrat, gérez son statut ou associez des garanties</p>
+                </div>
+            </div>
+
+            <form th:action="@{/agent/contrats}" method="get" class="form-row" style="margin-bottom: 24px;">
+                <div class="form-group">
+                    <label for="q">Rechercher (N° contrat, nom ou email client)</label>
+                    <input type="text" id="q" name="q" class="form-control"
+                           placeholder="Ex: CT-2026, Durand, client1@assurance.fr..."
+                           th:value="${q}">
+                </div>
+                <button type="submit" class="btn-action">Rechercher</button>
+                <a th:if="${q != null && !q.isEmpty()}" th:href="@{/agent/contrats}" class="btn-action-secondary">Réinitialiser</a>
+            </form>
+
+            <div th:if="${#lists.isEmpty(contrats)}" class="empty-state">
+                Aucun contrat ne correspond à votre recherche.
+            </div>
+
+            <div th:if="${!#lists.isEmpty(contrats)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N° Contrat</th>
+                            <th>Client</th>
+                            <th>Formule &amp; Période</th>
+                            <th>Statut</th>
+                            <th>Garanties associées</th>
+                            <th>Cycle de vie</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${contrats}">
+                            <td>
+                                <strong th:text="${c.numeroContrat}">CT-2026-001</strong><br>
+                                <span class="muted" th:text="${#numbers.formatDecimal(c.prime, 1, 2, 'POINT') + ' € / an'}">450.00 € / an</span>
+                            </td>
+                            <td>
+                                <strong th:text="${c.client.prenom + ' ' + c.client.nom}">Paul Durand</strong><br>
+                                <span class="muted" th:text="${c.client.email}">client1@assurance.fr</span>
+                            </td>
+                            <td>
+                                <strong th:text="${c.typeAssurance.nom}">Auto</strong><br>
+                                <span class="muted">
+                                    <span th:text="${c.dateDebut != null ? #temporals.format(c.dateDebut, 'dd/MM/yyyy') : '-'}">01/01/2026</span>
+                                    &rarr;
+                                    <span th:text="${c.dateFin != null ? #temporals.format(c.dateFin, 'dd/MM/yyyy') : '-'}">31/12/2027</span>
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="' badge-' + ${c.statut.name()}"
+                                      th:text="${c.statut.name()}">ACTIF</span>
+                            </td>
+                            <td>
+                                <ul class="garanties-list" style="margin-top:0; margin-bottom:8px;" th:if="${!#lists.isEmpty(c.garanties)}">
+                                    <li th:each="g : ${c.garanties}">
+                                        <span th:text="${g.nom}">Responsabilité civile</span>
+                                        <form th:action="@{/agent/contrats}" method="post" style="display:inline;">
+                                            <input type="hidden" name="action" value="retirerGarantie">
+                                            <input type="hidden" name="contratId" th:value="${c.id}">
+                                            <input type="hidden" name="garantieId" th:value="${g.id}">
+                                            <button type="submit" title="Retirer"
+                                                    style="border:none;background:none;color:#dc2626;cursor:pointer;font-weight:700;">&times;</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                                <form th:if="${!#lists.isEmpty(toutesGaranties)}" th:action="@{/agent/contrats}" method="post" style="display:flex;gap:6px;">
+                                    <input type="hidden" name="action" value="ajouterGarantie">
+                                    <input type="hidden" name="contratId" th:value="${c.id}">
+                                    <select name="garantieId" class="form-control" style="padding:4px 8px;font-size:12px;">
+                                        <option th:each="gOpt : ${toutesGaranties}" th:value="${gOpt.id}" th:text="${gOpt.nom}">Garantie</option>
+                                    </select>
+                                    <button type="submit" class="btn-action-secondary btn-small">+ Associer</button>
+                                </form>
+                            </td>
+                            <td>
+                                <div class="action-links">
+                                    <form th:if="${c.statut.name() != 'ACTIF' && c.statut.name() != 'RESILIE'}"
+                                          th:action="@{/agent/contrats}" method="post" style="display:inline;">
+                                        <input type="hidden" name="action" value="activer">
+                                        <input type="hidden" name="contratId" th:value="${c.id}">
+                                        <button type="submit" class="btn-action btn-small">Activer</button>
+                                    </form>
+                                    <form th:if="${c.statut.name() == 'ACTIF'}"
+                                          th:action="@{/agent/contrats}" method="post" style="display:inline;">
+                                        <input type="hidden" name="action" value="suspendre">
+                                        <input type="hidden" name="contratId" th:value="${c.id}">
+                                        <button type="submit" class="btn-action-secondary btn-small">Suspendre</button>
+                                    </form>
+                                    <form th:if="${c.statut.name() == 'ACTIF' || c.statut.name() == 'EXPIRE'}"
+                                          th:action="@{/agent/contrats}" method="post" style="display:inline;">
+                                        <input type="hidden" name="action" value="renouveler">
+                                        <input type="hidden" name="contratId" th:value="${c.id}">
+                                        <button type="submit" class="btn-action-secondary btn-small">Renouveler</button>
+                                    </form>
+                                    <form th:if="${c.statut.name() != 'RESILIE'}"
+                                          th:action="@{/agent/contrats}" method="post" style="display:inline;"
+                                          onsubmit="return confirm('Résilier définitivement ce contrat ?');">
+                                        <input type="hidden" name="action" value="resilier">
+                                        <input type="hidden" name="contratId" th:value="${c.id}">
+                                        <button type="submit" class="btn-resilier">Résilier</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

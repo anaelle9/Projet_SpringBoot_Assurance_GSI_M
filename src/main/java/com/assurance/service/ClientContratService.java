@@ -2,6 +2,7 @@ package com.assurance.service;
 
 import com.assurance.model.*;
 import com.assurance.repository.ContratRepository;
+import com.assurance.repository.GarantieRepository;
 import com.assurance.repository.TypeAssuranceRepository;
 import com.assurance.repository.UtilisateurRepository;
 import org.springframework.stereotype.Service;
@@ -17,13 +18,16 @@ public class ClientContratService {
 
     private final ContratRepository contratRepository;
     private final TypeAssuranceRepository typeAssuranceRepository;
+    private final GarantieRepository garantieRepository;
     private final UtilisateurRepository utilisateurRepository;
 
     public ClientContratService(ContratRepository contratRepository,
                                 TypeAssuranceRepository typeAssuranceRepository,
+                                GarantieRepository garantieRepository,
                                 UtilisateurRepository utilisateurRepository) {
         this.contratRepository = contratRepository;
         this.typeAssuranceRepository = typeAssuranceRepository;
+        this.garantieRepository = garantieRepository;
         this.utilisateurRepository = utilisateurRepository;
     }
 
@@ -39,13 +43,12 @@ public class ClientContratService {
     @Transactional(readOnly = true)
     public List<Contrat> listerContratsClient(String emailClient) {
         Client client = getClientByEmail(emailClient);
-        return contratRepository.findByClientIdOrderByIdDesc(client.getId());
+        return contratRepository.findByClientIdWithDetails(client.getId());
     }
 
     @Transactional(readOnly = true)
     public List<TypeAssurance> listerOffresDisponibles() {
         List<TypeAssurance> offres = typeAssuranceRepository.findAll();
-        // Initialise les garanties (LAZY) avant le rendu Thymeleaf
         offres.forEach(o -> o.getGaranties().size());
         return offres;
     }
@@ -74,7 +77,7 @@ public class ClientContratService {
     @Transactional
     public void resilierContrat(String emailClient, Long contratId) {
         Client client = getClientByEmail(emailClient);
-        Contrat contrat = contratRepository.findById(contratId)
+        Contrat contrat = contratRepository.findByIdWithDetails(contratId)
                 .orElseThrow(() -> new IllegalArgumentException("Contrat introuvable."));
 
         if (!contrat.getClient().getId().equals(client.getId())) {
@@ -85,6 +88,74 @@ public class ClientContratService {
             contrat.resilier();
             contratRepository.save(contrat);
         }
+    }
+
+    @Transactional
+    public void renouvelerContratClient(String emailClient, Long contratId) {
+        Client client = getClientByEmail(emailClient);
+        Contrat contrat = contratRepository.findByIdWithDetails(contratId)
+                .orElseThrow(() -> new IllegalArgumentException("Contrat introuvable."));
+
+        if (!contrat.getClient().getId().equals(client.getId())) {
+            throw new SecurityException("Accès refusé à ce contrat.");
+        }
+
+        if (contrat.getStatut() == StatutContrat.ACTIF || contrat.getStatut() == StatutContrat.EXPIRE) {
+            LocalDate base = (contrat.getDateFin() != null && contrat.getDateFin().isAfter(LocalDate.now()))
+                    ? contrat.getDateFin()
+                    : LocalDate.now();
+            contrat.renouveler(base.plusYears(1));
+            contratRepository.save(contrat);
+        }
+    }
+
+    // ===== Méthodes Agent / Admin =====
+
+    @Transactional(readOnly = true)
+    public List<Contrat> rechercherContrats(String motCle) {
+        if (motCle == null || motCle.trim().isEmpty()) {
+            return contratRepository.findAllWithDetails();
+        }
+        return contratRepository.rechercher(motCle.trim());
+    }
+
+    @Transactional(readOnly = true)
+    public List<Garantie> listerToutesGaranties() {
+        return garantieRepository.findAll();
+    }
+
+    @Transactional
+    public void executerActionAgent(Long contratId, String action, Long garantieId) {
+        Contrat contrat = contratRepository.findByIdWithDetails(contratId)
+                .orElseThrow(() -> new IllegalArgumentException("Contrat introuvable."));
+
+        switch (action) {
+            case "activer" -> contrat.activer();
+            case "suspendre" -> contrat.suspendre();
+            case "resilier" -> contrat.resilier();
+            case "renouveler" -> {
+                LocalDate base = (contrat.getDateFin() != null && contrat.getDateFin().isAfter(LocalDate.now()))
+                        ? contrat.getDateFin()
+                        : LocalDate.now();
+                contrat.renouveler(base.plusYears(1));
+            }
+            case "ajouterGarantie" -> {
+                if (garantieId != null) {
+                    Garantie g = garantieRepository.findById(garantieId)
+                            .orElseThrow(() -> new IllegalArgumentException("Garantie introuvable."));
+                    if (contrat.getGaranties().stream().noneMatch(x -> x.getId().equals(g.getId()))) {
+                        contrat.getGaranties().add(g);
+                    }
+                }
+            }
+            case "retirerGarantie" -> {
+                if (garantieId != null) {
+                    contrat.getGaranties().removeIf(x -> x.getId().equals(garantieId));
+                }
+            }
+            default -> throw new IllegalArgumentException("Action inconnue : " + action);
+        }
+        contratRepository.save(contrat);
     }
 
     private String genererNumeroContrat() {

@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-@RequestMapping("/client")
 public class ClientContratController {
 
     private final ClientContratService clientContratService;
@@ -17,19 +16,21 @@ public class ClientContratController {
         this.clientContratService = clientContratService;
     }
 
-    @GetMapping("/contrats")
+    // ===== ESPACE CLIENT =====
+
+    @GetMapping("/client/contrats")
     public String afficherContrats(Authentication auth, Model model) {
         model.addAttribute("contrats", clientContratService.listerContratsClient(auth.getName()));
         return "client/contrats";
     }
 
-    @GetMapping("/souscrire")
+    @GetMapping("/client/souscrire")
     public String afficherFormulaireSouscription(Model model) {
         model.addAttribute("typesAssurance", clientContratService.listerOffresDisponibles());
         return "client/souscrire";
     }
 
-    @PostMapping("/souscrire")
+    @PostMapping("/client/souscrire")
     public String traiterSouscription(@RequestParam("typeAssuranceId") Long typeAssuranceId,
                                       @RequestParam(value = "dureeMois", defaultValue = "12") int dureeMois,
                                       Authentication auth,
@@ -45,7 +46,7 @@ public class ClientContratController {
         }
     }
 
-    @PostMapping("/contrats/resilier")
+    @PostMapping("/client/contrats/resilier")
     public String resilierContrat(@RequestParam("contratId") Long contratId,
                                   Authentication auth,
                                   RedirectAttributes redirectAttributes) {
@@ -56,5 +57,42 @@ public class ClientContratController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/client/contrats";
+    }
+
+    @PostMapping("/client/contrats/renouveler")
+    public String renouvelerContrat(@RequestParam("contratId") Long contratId,
+                                    Authentication auth,
+                                    RedirectAttributes redirectAttributes) {
+        try {
+            clientContratService.renouvelerContratClient(auth.getName(), contratId);
+            redirectAttributes.addFlashAttribute("successMessage", "Votre contrat a bien été renouvelé pour 1 an.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/client/contrats";
+    }
+
+    // ===== ESPACE AGENT & ADMIN =====
+
+    @GetMapping("/agent/contrats")
+    public String gestionContratsAgent(@RequestParam(value = "q", required = false) String q, Model model) {
+        model.addAttribute("contrats", clientContratService.rechercherContrats(q));
+        model.addAttribute("toutesGaranties", clientContratService.listerToutesGaranties());
+        model.addAttribute("q", q != null ? q : "");
+        return "agent/gestion-contrats";
+    }
+
+    @PostMapping("/agent/contrats")
+    public String actionContratAgent(@RequestParam("contratId") Long contratId,
+                                     @RequestParam("action") String action,
+                                     @RequestParam(value = "garantieId", required = false) Long garantieId,
+                                     RedirectAttributes redirectAttributes) {
+        try {
+            clientContratService.executerActionAgent(contratId, action, garantieId);
+            redirectAttributes.addFlashAttribute("successMessage", "Le contrat a été mis à jour avec succès.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/agent/contrats";
     }
 }

@@ -53,6 +53,9 @@
                 </th:block>
 
                 <th:block th:if="${utilisateur != null && utilisateur.role.name() == 'AGENT'}">
+                	<a th:href="@{/agent/contrats}" class="btn-action">
+                        Gestion des contrats
+                    </a>
                     <a th:href="@{/agent/remboursements}" class="btn-action">
                         Gestion des remboursements
                     </a>
@@ -64,6 +67,9 @@
                 <th:block th:if="${utilisateur != null && utilisateur.role.name() == 'ADMIN'}">
                     <a th:href="@{/admin/utilisateurs}" class="btn-action">
                         Administration des utilisateurs
+                    </a>
+                    <a th:href="@{/agent/contrats}" class="btn-action">
+                        Gestion des contrats
                     </a>
                     <a th:href="@{/agent/remboursements}" class="btn-action btn-action-secondary">
                         Accès remboursements
