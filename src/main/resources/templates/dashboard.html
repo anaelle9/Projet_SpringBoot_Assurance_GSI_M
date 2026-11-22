@@ -132,6 +132,9 @@
                     <a th:href="@{/client/contrats}" class="btn-action btn-action-secondary">
                         Mes contrats
                     </a>
+                    <a th:href="@{/client/assistant}" class="btn-action btn-action-secondary">
+					    Assistant IA
+					</a>
                 </th:block>
 
                 <th:block th:if="${utilisateur != null && utilisateur.role.name() == 'AGENT'}">
