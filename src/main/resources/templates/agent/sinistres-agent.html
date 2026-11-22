@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Gestion des sinistres - Portail Assurance</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+
+        <a th:href="@{/dashboard}" class="navbar-brand">
+            Portail Assurance
+        </a>
+
+        <div class="nav-links">
+
+            <a th:href="@{/dashboard}" class="nav-link">
+                Tableau de bord
+            </a>
+
+            <a th:href="@{/agent/contrats}" class="nav-link">
+                Gestion des contrats
+            </a>
+
+            <a th:href="@{/agent/sinistres}"
+               class="nav-link active">
+                Gestion des sinistres
+            </a>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">
+                    Se déconnecter
+                </button>
+            </form>
+
+        </div>
+    </nav>
+
+    <div class="container wide">
+
+        <!-- EN-TETE -->
+        <div class="card">
+
+            <h1 class="page-title">
+                Gestion des sinistres
+            </h1>
+
+            <p class="page-subtitle">
+                Consultez et traitez les déclarations des clients.
+            </p>
+
+            <p th:if="${successMessage != null}"
+               th:text="${successMessage}"
+               style="color:green;">
+            </p>
+
+            <p th:if="${errorMessage != null}"
+               th:text="${errorMessage}"
+               style="color:red;">
+            </p>
+
+        </div>
+
+        <!-- LISTE DES SINISTRES -->
+        <div class="card">
+
+            <h2>Sinistres déclarés</h2>
+
+            <div th:if="${#lists.isEmpty(sinistres)}"
+                 class="empty-state">
+                Aucun sinistre pour le moment.
+            </div>
+
+            <div th:unless="${#lists.isEmpty(sinistres)}"
+                 class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Numéro</th>
+                            <th>Client</th>
+                            <th>Contrat</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Montant estimé</th>
+                            <th>Statut</th>
+                            <th>Traitement</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="sinistre : ${sinistres}">
+
+                            <td th:text="${sinistre.numeroSinistre}">
+                            </td>
+
+                            <td th:text="${sinistre.contrat.client.prenom
+                                + ' ' + sinistre.contrat.client.nom}">
+                            </td>
+
+                            <td th:text="${sinistre.contrat.numeroContrat}">
+                            </td>
+
+                            <td th:text="${sinistre.dateSurvenance}">
+                            </td>
+
+                            <td th:text="${sinistre.typeSinistre}">
+                            </td>
+
+                            <td th:text="${sinistre.description}">
+                            </td>
+
+                            <td th:text="${sinistre.montantEstime != null
+                                ? sinistre.montantEstime + ' €'
+                                : 'Non renseigné'}">
+                            </td>
+
+                            <td>
+                                <span class="role-badge"
+                                      th:text="${sinistre.statut.name().replace('_', ' ')}">
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <!-- TRAITEMENT DES DOSSIERS EN COURS -->
+                                <form th:if="${sinistre.statut.name() == 'DECLARE'
+                                    or sinistre.statut.name() == 'EN_ANALYSE'}"
+                                      th:action="@{/agent/sinistres/traiter}"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="sinistreId"
+                                           th:value="${sinistre.id}">
+
+                                    <div class="form-group">
+
+                                        <label>Commentaire agent</label>
+
+                                        <textarea name="commentaire"
+                                                  class="form-control"
+                                                  rows="3"
+                                                  maxlength="2000"
+                                                  th:text="${sinistre.commentaireAgent}">
+                                        </textarea>
+
+                                    </div>
+
+                                    <!-- PREMIERE ETAPE -->
+                                    <button th:if="${sinistre.statut.name() == 'DECLARE'}"
+                                            type="submit"
+                                            name="action"
+                                            value="analyser"
+                                            class="btn-action">
+                                        Mettre en analyse
+                                    </button>
+
+                                    <!-- DEUXIEME ETAPE -->
+                                    <div th:if="${sinistre.statut.name() == 'EN_ANALYSE'}"
+                                         class="action-links">
+
+                                        <button type="submit"
+                                                name="action"
+                                                value="accepter"
+                                                class="btn-action">
+                                            Accepter
+                                        </button>
+
+                                        <button type="submit"
+                                                name="action"
+                                                value="refuser"
+                                                class="btn-resilier"
+                                                onclick="return confirm('Confirmer le refus de ce sinistre ?');">
+                                            Refuser
+                                        </button>
+
+                                    </div>
+
+                                </form>
+
+                                <!-- DOSSIER TERMINE -->
+                                <div th:unless="${sinistre.statut.name() == 'DECLARE'
+                                    or sinistre.statut.name() == 'EN_ANALYSE'}">
+
+                                    <strong>Dossier traité</strong>
+
+                                    <p th:if="${sinistre.commentaireAgent != null}"
+                                       th:text="${sinistre.commentaireAgent}">
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Remboursements - Portail Assurance</title>
+
+    <!-- Feuille CSS commune du groupe -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+
+        <a th:href="@{/dashboard}" class="navbar-brand">
+            Portail Assurance
+        </a>
+
+        <div class="nav-links">
+
+            <a th:href="@{/dashboard}" class="nav-link">
+                Tableau de bord
+            </a>
+
+            <a th:href="@{/agent/sinistres}" class="nav-link">
+                Gestion des sinistres
+            </a>
+
+            <a th:href="@{/agent/remboursements}"
+               class="nav-link active">
+                Remboursements
+            </a>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">
+                    Se déconnecter
+                </button>
+            </form>
+
+        </div>
+    </nav>
+
+    <div class="container wide">
+
+        <!-- EN-TETE -->
+        <div class="card">
+
+            <h1 class="page-title">
+                Gestion des remboursements
+            </h1>
+
+            <p class="page-subtitle">
+                Créez les indemnisations des sinistres acceptés
+                et suivez leur versement.
+            </p>
+
+            <!-- Messages -->
+            <p th:if="${successMessage != null}"
+               th:text="${successMessage}"
+               style="color:green;">
+            </p>
+
+            <p th:if="${errorMessage != null}"
+               th:text="${errorMessage}"
+               style="color:red;">
+            </p>
+
+        </div>
+
+        <!-- CREATION D'UN REMBOURSEMENT -->
+        <div class="card">
+
+            <h2>Créer un remboursement</h2>
+
+            <p class="page-subtitle">
+                Seuls les sinistres acceptés qui ne possèdent
+                pas encore de remboursement sont proposés.
+            </p>
+
+            <div th:if="${#lists.isEmpty(sinistresAcceptes)}"
+                 class="empty-state">
+                Aucun sinistre en attente d'indemnisation.
+            </div>
+
+            <form th:unless="${#lists.isEmpty(sinistresAcceptes)}"
+                  th:action="@{/agent/remboursements/creer}"
+                  method="post">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label>Sinistre à rembourser</label>
+
+                        <select name="sinistreId"
+                                class="form-control"
+                                required>
+
+                            <option value="">
+                                Choisir un sinistre accepté
+                            </option>
+
+                            <option th:each="sinistre : ${sinistresAcceptes}"
+                                    th:value="${sinistre.id}"
+                                    th:text="${sinistre.numeroSinistre
+                                        + ' - ' + sinistre.contrat.client.prenom
+                                        + ' ' + sinistre.contrat.client.nom
+                                        + ' - estimé : '
+                                        + (sinistre.montantEstime != null
+                                            ? sinistre.montantEstime + ' €'
+                                            : 'non renseigné')}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Montant accordé (€)</label>
+
+                        <input type="number"
+                               name="montant"
+                               min="0.01"
+                               max="9999999999.99"
+                               step="0.01"
+                               class="form-control"
+                               placeholder="Ex. : 1200.00"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-action">
+                    Créer le remboursement
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- HISTORIQUE DES REMBOURSEMENTS -->
+        <div class="card">
+
+            <h2>Suivi des remboursements</h2>
+
+            <div th:if="${#lists.isEmpty(remboursements)}"
+                 class="empty-state">
+                Aucun remboursement enregistré.
+            </div>
+
+            <div th:unless="${#lists.isEmpty(remboursements)}"
+                 class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Sinistre</th>
+                            <th>Client</th>
+                            <th>Montant</th>
+                            <th>Création</th>
+                            <th>Statut</th>
+                            <th>Date de versement</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="remboursement : ${remboursements}">
+
+                            <td th:text="${remboursement.id}">
+                            </td>
+
+                            <td th:text="${remboursement.sinistre.numeroSinistre}">
+                            </td>
+
+                            <td th:text="${remboursement.sinistre.contrat.client.prenom
+                                + ' ' + remboursement.sinistre.contrat.client.nom}">
+                            </td>
+
+                            <td th:text="${remboursement.montant + ' €'}">
+                            </td>
+
+                            <td th:text="${#temporals.format(
+                                remboursement.dateCreation,
+                                'dd/MM/yyyy HH:mm')}">
+                            </td>
+
+                            <td>
+                                <span class="role-badge"
+                                      th:text="${remboursement.statut.name().replace('_', ' ')}">
+                                </span>
+                            </td>
+
+                            <td th:text="${remboursement.dateVersement != null
+                                ? #temporals.format(remboursement.dateVersement, 'dd/MM/yyyy HH:mm')
+                                : '-'}">
+                            </td>
+
+                            <td>
+
+                                <!-- Versement encore en attente -->
+                                <form th:if="${remboursement.statut.name() == 'EN_ATTENTE'}"
+                                      th:action="@{/agent/remboursements/verser}"
+                                      method="post"
+                                      onsubmit="return confirm('Confirmer le versement de cette indemnisation ?');">
+
+                                    <input type="hidden"
+                                           name="remboursementId"
+                                           th:value="${remboursement.id}">
+
+                                    <button type="submit"
+                                            class="btn-action">
+                                        Confirmer le versement
+                                    </button>
+
+                                </form>
+
+                                <!-- Versement deja confirme -->
+                                <strong th:if="${remboursement.statut.name() == 'VERSE'}">
+                                    Terminé
+                                </strong>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

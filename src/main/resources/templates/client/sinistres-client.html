@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mes sinistres - Portail Assurance</title>
+
+    <!-- CSS commun du groupe -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand">
+            Portail Assurance
+        </a>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}" class="nav-link">
+                Tableau de bord
+            </a>
+
+            <a th:href="@{/client/contrats}" class="nav-link">
+                Mes contrats
+            </a>
+
+            <a th:href="@{/client/sinistres}" class="nav-link active">
+                Mes sinistres
+            </a>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">
+                    Se déconnecter
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container wide">
+
+        <!-- TITRE ET MESSAGES -->
+        <div class="card">
+            <h1 class="page-title">Mes sinistres</h1>
+            <p class="page-subtitle">
+                Déclarez un nouveau sinistre et suivez son traitement.
+            </p>
+
+            <p th:if="${successMessage != null}"
+               th:text="${successMessage}"
+               style="color: green;">
+            </p>
+
+            <p th:if="${errorMessage != null}"
+               th:text="${errorMessage}"
+               style="color: red;">
+            </p>
+        </div>
+
+        <!-- DECLARATION -->
+        <div class="card">
+            <h2>Déclarer un sinistre</h2>
+
+            <form th:action="@{/client/sinistres/declarer}"
+                  method="post">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Contrat concerné</label>
+
+                        <select name="contratId"
+                                class="form-control"
+                                required>
+
+                            <option value="">Choisir un contrat</option>
+
+                            <option th:each="contrat : ${contrats}"
+                                    th:if="${contrat.statut.name() == 'ACTIF'}"
+                                    th:value="${contrat.id}"
+                                    th:text="${contrat.numeroContrat + ' - ' + contrat.typeAssurance.nom}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date du sinistre</label>
+
+                        <input type="date"
+                               name="dateSurvenance"
+                               class="form-control"
+                               th:max="${dateAujourdhui}"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Type de sinistre</label>
+
+                        <select name="typeSinistre"
+                                class="form-control"
+                                required>
+
+                            <option value="">Choisir un type</option>
+
+                            <option th:each="type : ${typesSinistre}"
+                                    th:value="${type.name()}"
+                                    th:text="${type.name().replace('_', ' ')}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Montant estimé (€)</label>
+
+                        <input type="number"
+                               name="montantEstime"
+                               class="form-control"
+                               min="0"
+                               step="0.01">
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label>Description du sinistre</label>
+
+                    <textarea name="description"
+                              class="form-control"
+                              rows="4"
+                              maxlength="5000"
+                              placeholder="Décrivez les circonstances du sinistre..."
+                              required></textarea>
+                </div>
+
+                <button type="submit" class="btn-action">
+                    Déclarer le sinistre
+                </button>
+            </form>
+        </div>
+
+        <!-- HISTORIQUE -->
+        <div class="card">
+            <h2>Suivi de mes déclarations</h2>
+
+            <div class="empty-state"
+                 th:if="${#lists.isEmpty(sinistres)}">
+                Aucun sinistre déclaré pour le moment.
+            </div>
+
+            <div class="table-wrap"
+                 th:unless="${#lists.isEmpty(sinistres)}">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Numéro</th>
+                            <th>Contrat</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Montant estimé</th>
+                            <th>Statut</th>
+                            <th>Commentaire agent</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="sinistre : ${sinistres}">
+
+                            <td th:text="${sinistre.numeroSinistre}">
+                            </td>
+
+                            <td th:text="${sinistre.contrat.numeroContrat}">
+                            </td>
+
+                            <td th:text="${sinistre.dateSurvenance}">
+                            </td>
+
+                            <td th:text="${sinistre.typeSinistre.name().replace('_', ' ')}">
+                            </td>
+
+                            <td th:text="${sinistre.montantEstime != null ? sinistre.montantEstime + ' €' : 'Non renseigné'}">
+                            </td>
+
+                            <td>
+                                <span class="role-badge"
+                                      th:text="${sinistre.statut.name().replace('_', ' ')}">
+                                </span>
+                            </td>
+
+                            <td th:text="${sinistre.commentaireAgent != null ? sinistre.commentaireAgent : '-'}">
+                            </td>
+
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
