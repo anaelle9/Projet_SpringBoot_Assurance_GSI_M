@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Statistiques & KPIs - Portail Assurance</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <!-- Styles limites aux indicateurs statistiques.
+         Le CSS commun du groupe reste inchange. -->
+    <style>
+        .stats-number {
+            font-size: 25px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 10px 0;
+        }
+
+        .stats-detail {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .stats-section-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(300px, 1fr)
+            );
+            gap: 20px;
+        }
+
+        .stats-section-grid .card {
+            margin-bottom: 0;
+        }
+
+        .stats-progress {
+            width: 100%;
+            height: 11px;
+            accent-color: #2563eb;
+        }
+
+        .stats-note {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+
+        <a th:href="@{/dashboard}" class="navbar-brand">
+            Portail Assurance
+        </a>
+
+        <div class="nav-links">
+
+            <a th:href="@{/dashboard}" class="nav-link">
+                Tableau de bord
+            </a>
+
+            <a th:href="@{/agent/contrats}" class="nav-link">
+                Contrats
+            </a>
+
+            <a th:href="@{/agent/sinistres}" class="nav-link">
+                Sinistres
+            </a>
+
+            <a th:href="@{/agent/remboursements}" class="nav-link">
+                Remboursements
+            </a>
+
+            <a th:href="@{/agent/statistiques}"
+               class="nav-link active">
+                Statistiques
+            </a>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">
+                    Se déconnecter
+                </button>
+            </form>
+
+        </div>
+    </nav>
+
+
+    <div class="container wide">
+
+        <!-- TITRE -->
+        <div class="card">
+
+            <div class="header-row">
+
+                <div>
+                    <h1 class="page-title">
+                        Tableau de bord décisionnel & Statistiques
+                    </h1>
+
+                    <p class="page-subtitle">
+                        Clients, contrats, chiffre d'affaires,
+                        sinistres et indemnisations
+                    </p>
+                </div>
+
+                <a th:href="@{/dashboard}"
+                   class="btn-action-secondary">
+                    Retour au menu
+                </a>
+
+            </div>
+
+
+            <!-- INDICATEURS PRINCIPAUX -->
+            <div class="info-grid">
+
+                <!-- CLIENTS -->
+                <div class="info-item">
+
+                    <div class="info-label">
+                        Clients enregistrés
+                    </div>
+
+                    <div class="stats-number"
+                         th:text="${totalClients}">
+                        0
+                    </div>
+
+                    <div class="stats-detail">
+                        <span th:text="${nouveauxClients}">0</span>
+                        nouveau(x) ce mois
+                    </div>
+
+                    <div class="stats-detail">
+                        <span th:text="${totalAgents}">0</span>
+                        agent(s)
+                    </div>
+                </div>
+
+
+                <!-- CONTRATS -->
+                <div class="info-item">
+
+                    <div class="info-label">
+                        Portefeuille contrats
+                    </div>
+
+                    <div class="stats-number"
+                         th:text="${totalContrats}">
+                        0
+                    </div>
+
+                    <div class="stats-detail">
+                        <span th:text="${contratsParStatut['ACTIF']}">
+                            0
+                        </span>
+                        contrat(s) actif(s)
+                    </div>
+                </div>
+
+
+                <!-- CHIFFRE D'AFFAIRES -->
+                <div class="info-item">
+
+                    <div class="info-label">
+                        Chiffre d'affaires encaissé
+                    </div>
+
+                    <div class="stats-number"
+                         th:text="${#numbers.formatDecimal(
+                             chiffreAffaires, 1, 2) + ' €'}">
+                        0,00 €
+                    </div>
+
+                    <div class="stats-detail">
+                        En attente :
+                        <span th:text="${#numbers.formatDecimal(
+                            paiementsEnAttente, 1, 2) + ' €'}">
+                            0,00 €
+                        </span>
+                    </div>
+                </div>
+
+
+                <!-- PRIMES -->
+                <div class="info-item">
+
+                    <div class="info-label">
+                        Primes des contrats actifs
+                    </div>
+
+                    <div class="stats-number"
+                         th:text="${#numbers.formatDecimal(
+                             primesActives, 1, 2) + ' €'}">
+                        0,00 €
+                    </div>
+
+                    <div class="stats-detail">
+                        Cumul des primes contractuelles
+                    </div>
+                </div>
+
+
+                <!-- SINISTRES -->
+                <div class="info-item">
+
+                    <div class="info-label">
+                        Sinistres déclarés
+                    </div>
+
+                    <div class="stats-number"
+                         th:text="${totalSinistres}">
+                        0
+                    </div>
+
+                    <div class="stats-detail">
+                        <span th:text="${sinistresParStatut['INDEMNISE']}">
+                            0
+                        </span>
+                        sinistre(s) indemnisé(s)
+                    </div>
+                </div>
+
+
+                <!-- INDEMNISATIONS -->
+                <div class="info-item">
+
+                    <div class="info-label">
+                        Indemnisations enregistrées
+                    </div>
+
+                    <div class="stats-number"
+                         th:text="${#numbers.formatDecimal(
+                             totalIndemnisations, 1, 2) + ' €'}">
+                        0,00 €
+                    </div>
+
+                    <div class="stats-detail">
+                        Ratio indemnisations / primes :
+                        <span th:text="${#numbers.formatDecimal(
+                            tauxSinistralite, 1, 1) + ' %'}">
+                            0 %
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- REPARTITION PAR FORMULE -->
+        <div class="card">
+
+            <h2>Répartition par formule d'assurance</h2>
+
+            <div th:if="${#maps.isEmpty(contratsParType)}"
+                 class="empty-state">
+                Aucun contrat souscrit pour le moment.
+            </div>
+
+            <div th:unless="${#maps.isEmpty(contratsParType)}"
+                 class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Formule</th>
+                            <th>Nombre de contrats</th>
+                            <th>Part du portefeuille</th>
+                            <th>Cumul des primes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="entree : ${contratsParType}">
+
+                            <td>
+                                <strong th:text="${entree.key}">
+                                    Assurance
+                                </strong>
+                            </td>
+
+                            <td th:text="${entree.value}">
+                                0
+                            </td>
+
+                            <td>
+
+                                <span th:text="${#numbers.formatDecimal(
+                                    totalContrats > 0
+                                    ? entree.value * 100.0 / totalContrats
+                                    : 0, 1, 1) + ' %'}">
+                                    0 %
+                                </span>
+
+                                <progress class="stats-progress"
+                                          max="100"
+                                          th:value="${totalContrats > 0
+                                              ? entree.value * 100.0 / totalContrats
+                                              : 0}">
+                                </progress>
+
+                            </td>
+
+                            <td>
+                                <strong th:text="${#numbers.formatDecimal(
+                                    primesParType[entree.key], 1, 2) + ' €'}">
+                                    0,00 €
+                                </strong>
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- REPARTITIONS PAR STATUT -->
+        <div class="stats-section-grid">
+
+            <!-- CONTRATS PAR STATUT -->
+            <div class="card">
+
+                <h2>Contrats par statut</h2>
+
+                <div class="table-wrap">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Statut</th>
+                                <th>Nombre</th>
+                                <th>Part</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="entree : ${contratsParStatut}">
+
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="|badge-${entree.key}|"
+                                          th:text="${entree.key}">
+                                        ACTIF
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong th:text="${entree.value}">
+                                        0
+                                    </strong>
+                                </td>
+
+                                <td th:text="${#numbers.formatDecimal(
+                                    totalContrats > 0
+                                    ? entree.value * 100.0 / totalContrats
+                                    : 0, 1, 1) + ' %'}">
+                                    0 %
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- SINISTRES PAR STATUT -->
+            <div class="card">
+
+                <h2>Sinistres par statut</h2>
+
+                <div class="table-wrap">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Statut</th>
+                                <th>Nombre</th>
+                                <th>Part</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="entree : ${sinistresParStatut}">
+
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="|badge-${entree.key}|"
+                                          th:text="${#strings.replace(
+                                              entree.key, '_', ' ')}">
+                                        DECLARE
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong th:text="${entree.value}">
+                                        0
+                                    </strong>
+                                </td>
+
+                                <td th:text="${#numbers.formatDecimal(
+                                    totalSinistres > 0
+                                    ? entree.value * 100.0 / totalSinistres
+                                    : 0, 1, 1) + ' %'}">
+                                    0 %
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <p class="stats-note">
+            Les indicateurs sont calculés à partir des données MySQL
+            de l'application. Le ratio indemnisations / primes est
+            indicatif : il ne constitue pas un ratio actuariel
+            calculé sur une période homogène.
+        </p>
+
+    </div>
+
+</body>
+</html>

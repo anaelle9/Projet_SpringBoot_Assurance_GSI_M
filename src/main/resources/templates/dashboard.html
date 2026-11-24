@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -7,7 +8,6 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-
     <nav class="navbar">
         <div class="navbar-brand">
             Portail Assurance
@@ -18,15 +18,12 @@
             </button>
         </form>
     </nav>
-
     <div class="container">
         <div class="profile-card">
             <h1 class="welcome-title">Bienvenue, <span th:text="${utilisateur != null ? utilisateur.prenom + ' ' + utilisateur.nom : ''}">Utilisateur</span></h1>
             <p class="welcome-subtitle">Espace personnel et gestion de session active</p>
-
             <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
             <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
-
             <div class="info-grid">
                 <div class="info-item">
                     <div class="info-label">Identifiant / Rôle</div>
@@ -34,30 +31,25 @@
                         <span class="role-badge" th:text="${utilisateur != null && utilisateur.role != null ? utilisateur.role.name() : '-'}">-</span>
                     </div>
                 </div>
-
                 <div class="info-item">
                     <div class="info-label">Adresse email</div>
                     <div class="info-value" th:text="${utilisateur != null ? utilisateur.email : ''}">email@exemple.com</div>
                 </div>
-
                 <th:block th:if="${isClient}">
                     <div class="info-item">
                         <div class="info-label">Numéro de téléphone</div>
                         <div class="info-value" th:text="${utilisateur.telephone != null && !utilisateur.telephone.isEmpty() ? utilisateur.telephone : '-'}">-</div>
                     </div>
-
                     <div class="info-item">
                         <div class="info-label">Adresse postale</div>
                         <div class="info-value" th:text="${utilisateur.adresse != null && !utilisateur.adresse.isEmpty() ? utilisateur.adresse : '-'}">-</div>
                     </div>
-
                     <div class="info-item">
                         <div class="info-label">N° Sécurité Sociale</div>
                         <div class="info-value" th:text="${utilisateur.numeroSecuriteSociale != null && !utilisateur.numeroSecuriteSociale.isEmpty() ? utilisateur.numeroSecuriteSociale : '-'}">-</div>
                     </div>
                 </th:block>
             </div>
-
             <div style="margin-top: 20px;">
                 <button type="button" id="btnToggleEdit" class="btn-action btn-action-secondary"
                         th:style="${errorMessage != null ? 'display: none;' : 'display: inline-block;'}"
@@ -65,26 +57,21 @@
                     Modifier mes informations
                 </button>
             </div>
-
             <form id="editProfileForm" th:action="@{/dashboard}" method="post"
                   th:style="${errorMessage != null ? 'display: block; margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 20px;' : 'display: none; margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 20px;'}">
                 <h3>Modifier mes informations personnelles</h3>
-
                 <div class="form-group">
                     <label for="nom">Nom</label>
                     <input type="text" id="nom" name="nom" class="form-control" th:value="${utilisateur.nom}" required>
                 </div>
-
                 <div class="form-group">
                     <label for="prenom">Prénom</label>
                     <input type="text" id="prenom" name="prenom" class="form-control" th:value="${utilisateur.prenom}" required>
                 </div>
-
                 <div class="form-group">
                     <label for="email">Adresse email</label>
                     <input type="email" id="email" name="email" class="form-control" th:value="${utilisateur.email}" required>
                 </div>
-
                 <th:block th:if="${isClient}">
                     <div class="form-group">
                         <label for="telephone">Numéro de téléphone (10 chiffres)</label>
@@ -93,13 +80,11 @@
                                maxlength="10" pattern="0[0-9]{9}"
                                title="Le numéro de téléphone doit contenir exactement 10 chiffres (ex: 0601020304)" required>
                     </div>
-
                     <div class="form-group">
                         <label for="adresse">Adresse postale</label>
                         <input type="text" id="adresse" name="adresse" class="form-control"
                                th:value="${utilisateur.adresse}" required>
                     </div>
-
                     <div class="form-group">
                         <label for="numeroSecuriteSociale">Numéro de sécurité sociale (13 à 15 chiffres)</label>
                         <input type="text" id="numeroSecuriteSociale" name="numeroSecuriteSociale" class="form-control"
@@ -108,23 +93,19 @@
                                title="Le numéro de sécurité sociale doit contenir entre 13 et 15 chiffres" required>
                     </div>
                 </th:block>
-
                 <div class="form-group">
                     <label for="motDePasse">Nouveau mot de passe (laisser vide pour ne pas changer)</label>
                     <input type="password" id="motDePasse" name="motDePasse" class="form-control" placeholder="••••••••">
                 </div>
-
                 <div style="display: flex; gap: 10px;">
                     <button type="submit" class="btn-submit">Enregistrer les modifications</button>
                     <button type="button" class="btn-action btn-action-secondary" onclick="toggleEditForm()">Annuler</button>
                 </div>
             </form>
         </div>
-
         <div class="actions-card">
             <h2 class="actions-title">Services disponibles</h2>
             <div class="action-links">
-
                 <th:block th:if="${utilisateur != null && utilisateur.role.name() == 'CLIENT'}">
                     <a th:href="@{/client/paiements}" class="btn-action">
                         Mes paiements &amp; quittances
@@ -133,12 +114,11 @@
                         Mes contrats
                     </a>
                     <a th:href="@{/client/assistant}" class="btn-action btn-action-secondary">
-					    Assistant IA
-					</a>
+                        Assistant IA
+                    </a>
                 </th:block>
-
                 <th:block th:if="${utilisateur != null && utilisateur.role.name() == 'AGENT'}">
-                	<a th:href="@{/agent/contrats}" class="btn-action">
+                    <a th:href="@{/agent/contrats}" class="btn-action">
                         Gestion des contrats
                     </a>
                     <a th:href="@{/agent/remboursements}" class="btn-action">
@@ -148,7 +128,6 @@
                         Gestion des sinistres
                     </a>
                 </th:block>
-
                 <th:block th:if="${utilisateur != null && utilisateur.role.name() == 'ADMIN'}">
                     <a th:href="@{/admin/utilisateurs}" class="btn-action">
                         Administration des utilisateurs
@@ -164,10 +143,14 @@
                     </a>
                 </th:block>
 
+                <!-- NOUVEAU : Statistiques pour agents et administrateurs -->
+                <a th:if="${utilisateur != null && utilisateur.role != null && (utilisateur.role.name() == 'AGENT' || utilisateur.role.name() == 'ADMIN')}"
+                   th:href="@{/agent/statistiques}"
+                   class="btn-action btn-action-secondary">Statistiques &amp; KPIs</a>
+
             </div>
         </div>
     </div>
-
     <script>
         function toggleEditForm() {
             const form = document.getElementById("editProfileForm");
@@ -181,6 +164,5 @@
             }
         }
     </script>
-
 </body>
 </html>
