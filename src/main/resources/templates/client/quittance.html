@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Quittance ' + ${paiement.identifiantTransaction} + ' - Portail Assurance'">Quittance - Portail Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <nav class="navbar no-print">
+        <a th:href="@{/dashboard}" class="navbar-brand">Portail Assurance</a>
+        <div class="nav-links">
+            <a th:href="@{/dashboard}" class="nav-link">Tableau de bord</a>
+            <a th:href="@{/client/contrats}" class="nav-link">Mes contrats</a>
+            <a th:href="@{/client/paiements}" class="nav-link active">Mes paiements</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn-logout">Se déconnecter</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="action-links no-print" style="margin-bottom: 16px;">
+            <a th:href="@{/client/paiements}" class="btn-action-secondary btn-small">&larr; Retour à mes paiements</a>
+            <button type="button" class="btn-action btn-small" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+        </div>
+
+        <div class="card quittance">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Quittance de cotisation</h1>
+                    <p class="page-subtitle">
+                        N° <strong th:text="'Q-' + ${paiement.identifiantTransaction}">Q-PAY-CT-2026-001-01</strong>
+                    </p>
+                </div>
+                <span class="badge badge-VALIDE">ACQUITTÉE</span>
+            </div>
+
+            <h3 class="section-title">Assuré</h3>
+            <dl>
+                <dt>Nom</dt>
+                <dd th:text="${paiement.contrat.client.prenom + ' ' + paiement.contrat.client.nom}">Paul Durand</dd>
+                <dt>Adresse</dt>
+                <dd th:text="${paiement.contrat.client.adresse != null ? paiement.contrat.client.adresse : '-'}">1 rue de Paris</dd>
+                <dt>Email</dt>
+                <dd th:text="${paiement.contrat.client.email}">client1@assurance.fr</dd>
+            </dl>
+
+            <h3 class="section-title">Contrat</h3>
+            <dl>
+                <dt>N° de contrat</dt>
+                <dd th:text="${paiement.contrat.numeroContrat}">CT-2026-001</dd>
+                <dt>Formule</dt>
+                <dd th:text="${paiement.contrat.typeAssurance.nom}">Auto</dd>
+                <dt>Période du contrat</dt>
+                <dd th:text="${#temporals.format(paiement.contrat.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(paiement.contrat.dateFin, 'dd/MM/yyyy')}">01/01/2026 → 31/12/2027</dd>
+            </dl>
+
+            <h3 class="section-title">Règlement</h3>
+            <dl>
+                <dt>Échéance réglée</dt>
+                <dd th:text="${#temporals.format(paiement.dateEcheance, 'dd/MM/yyyy')}">01/01/2026</dd>
+                <dt>Montant acquitté</dt>
+                <dd><strong th:text="${#numbers.formatDecimal(paiement.montant, 1, 2, 'POINT') + ' €'}">37.50 €</strong></dd>
+                <dt>Mode de paiement</dt>
+                <dd th:text="${#strings.replace(paiement.modePaiement.name(), '_', ' ')}">PRELEVEMENT</dd>
+                <dt>Date du paiement</dt>
+                <dd th:text="${#temporals.format(paiement.datePaiement, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</dd>
+                <dt>Référence transaction</dt>
+                <dd th:text="${paiement.identifiantTransaction}">PAY-CT-2026-001-01</dd>
+            </dl>
+
+            <p class="texte-bloc" style="margin-top: 24px;">
+                Portail Assurance certifie avoir reçu de l'assuré ci-dessus la somme indiquée au titre de la cotisation
+                du contrat mentionné, pour l'échéance précisée. La présente quittance ne préjuge pas du règlement des
+                échéances ultérieures.
+            </p>
+            <p class="muted" th:text="'Quittance émise le ' + ${#temporals.format(dateEmission, 'dd/MM/yyyy')}">Quittance émise le 24/11/2026</p>
+        </div>
+    </div>
+
+</body>
+</html>

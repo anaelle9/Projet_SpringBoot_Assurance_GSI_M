@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Paiements - Portail Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a th:href="@{/dashboard}" class="navbar-brand">Portail Assurance</a>
+        <div class="nav-links">
+            <a th:href="@{/dashboard}" class="nav-link">Tableau de bord</a>
+            <a th:href="@{/client/contrats}" class="nav-link">Mes contrats</a>
+            <a th:href="@{/client/paiements}" class="nav-link active">Mes paiements</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn-logout">Se déconnecter</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container wide">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Mes paiements &amp; quittances</h1>
+                    <p class="page-subtitle">Suivez vos échéances, réglez vos cotisations en attente et téléchargez vos quittances</p>
+                </div>
+            </div>
+
+            <!-- Résumé -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Total payé</div>
+                    <div class="info-value" th:text="${#numbers.formatDecimal(resume.totalPaye, 1, 2, 'POINT') + ' €'}">0.00 €</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Reste à payer</div>
+                    <div class="info-value" th:text="${#numbers.formatDecimal(resume.totalEnAttente, 1, 2, 'POINT') + ' €'}">0.00 €</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Prochaine échéance</div>
+                    <div class="info-value" th:if="${resume.prochaineEcheance != null}"
+                         th:text="${#temporals.format(resume.prochaineEcheance.dateEcheance, 'dd/MM/yyyy') + ' — ' + #numbers.formatDecimal(resume.prochaineEcheance.montant, 1, 2, 'POINT') + ' €'}">01/12/2026 — 37.50 €</div>
+                    <div class="info-value muted" th:if="${resume.prochaineEcheance == null}">Aucune</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Échéances en retard</div>
+                    <div class="info-value" th:text="${resume.nbEnRetard}"
+                         th:style="${resume.nbEnRetard > 0} ? 'color:#b91c1c' : ''">0</div>
+                </div>
+            </div>
+
+            <!-- Filtres -->
+            <div class="action-links" style="margin-bottom: 16px;">
+                <a th:href="@{/client/paiements}"
+                   th:class="${filtre == '' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">Historique complet</a>
+                <a th:href="@{/client/paiements(filtre='EFFECTUES')}"
+                   th:class="${filtre == 'EFFECTUES' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">Paiements effectués</a>
+                <a th:href="@{/client/paiements(filtre='EN_ATTENTE')}"
+                   th:class="${filtre == 'EN_ATTENTE' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">En attente</a>
+                <a th:href="@{/client/paiements(filtre='ECHEANCES')}"
+                   th:class="${filtre == 'ECHEANCES' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">Échéances à venir</a>
+                <a th:href="@{/client/paiements(filtre='EN_RETARD')}"
+                   th:class="${filtre == 'EN_RETARD' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">En retard</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(paiements)}" class="empty-state">
+                Aucun paiement ne correspond à cette sélection.
+            </div>
+
+            <div th:if="${!#lists.isEmpty(paiements)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Contrat</th>
+                            <th>Échéance</th>
+                            <th>Montant</th>
+                            <th>Mode</th>
+                            <th>Payé le</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${paiements}"
+                            th:with="enRetard=${p.statut.name() == 'EN_ATTENTE' && p.dateEcheance.isBefore(aujourdhui)}">
+                            <td style="white-space: nowrap;"><strong th:text="${p.identifiantTransaction}">PAY-CT-2026-001-01</strong></td>
+                            <td style="white-space: nowrap;">
+                                <span th:text="${p.contrat.numeroContrat}">CT-2026-001</span><br>
+                                <span class="muted" th:text="${p.contrat.typeAssurance.nom}">Auto</span>
+                            </td>
+                            <td th:text="${#temporals.format(p.dateEcheance, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td><strong th:text="${#numbers.formatDecimal(p.montant, 1, 2, 'POINT') + ' €'}">37.50 €</strong></td>
+                            <td th:text="${p.statut.name() == 'VALIDE' ? #strings.replace(p.modePaiement.name(), '_', ' ') : '-'}">PRELEVEMENT</td>
+                            <td th:text="${p.datePaiement != null ? #temporals.format(p.datePaiement, 'dd/MM/yyyy') : '-'}">01/01/2026</td>
+                            <td>
+                                <span th:if="${enRetard}" class="badge badge-ECHOUE">EN RETARD</span>
+                                <span th:unless="${enRetard}" class="badge"
+                                      th:classappend="' badge-' + ${p.statut.name()}"
+                                      th:text="${#strings.replace(p.statut.name(), '_', ' ')}">VALIDE</span>
+                            </td>
+                            <td>
+                                <a th:if="${p.statut.name() == 'VALIDE'}"
+                                   th:href="@{/client/quittance/{id}(id=${p.id})}"
+                                   class="btn-action-secondary btn-small">Quittance</a>
+
+                                <form th:if="${p.statut.name() == 'EN_ATTENTE' && p.contrat.statut.name() != 'RESILIE'}"
+                                      th:action="@{/client/paiements/{id}/payer(id=${p.id})}" method="post"
+                                      class="action-links"
+                                      onsubmit="return confirm('Confirmer le règlement de cette échéance ?');">
+                                    <select name="modePaiement" class="form-control" style="width:auto; padding:6px 10px;" required>
+                                        <option th:each="m : ${modesPaiement}"
+                                                th:value="${m.name()}"
+                                                th:text="${#strings.replace(m.name(), '_', ' ')}"
+                                                th:selected="${m.name() == 'CARTE_BANCAIRE'}">CARTE BANCAIRE</option>
+                                    </select>
+                                    <button type="submit" class="btn-action btn-small">Payer</button>
+                                </form>
+
+                                <span th:if="${p.statut.name() != 'VALIDE' && !(p.statut.name() == 'EN_ATTENTE' && p.contrat.statut.name() != 'RESILIE')}"
+                                      class="muted">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
