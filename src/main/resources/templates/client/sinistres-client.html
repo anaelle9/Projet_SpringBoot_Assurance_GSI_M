@@ -13,31 +13,7 @@
 <body>
 
     <!-- NAVIGATION -->
-    <nav class="navbar">
-        <a th:href="@{/dashboard}" class="navbar-brand">
-            Portail Assurance
-        </a>
-
-        <div class="nav-links">
-            <a th:href="@{/dashboard}" class="nav-link">
-                Tableau de bord
-            </a>
-
-            <a th:href="@{/client/contrats}" class="nav-link">
-                Mes contrats
-            </a>
-
-            <a th:href="@{/client/sinistres}" class="nav-link active">
-                Mes sinistres
-            </a>
-
-            <form th:action="@{/logout}" method="post">
-                <button type="submit" class="btn-logout">
-                    Se déconnecter
-                </button>
-            </form>
-        </div>
-    </nav>
+    <div th:replace="~{fragments/navbar :: navbar('sinistres')}"></div>
 
     <div class="container wide">
 

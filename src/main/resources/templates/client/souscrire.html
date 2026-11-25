@@ -8,17 +8,7 @@
 </head>
 <body>
 
-    <nav class="navbar">
-        <a th:href="@{/dashboard}" class="navbar-brand">Portail Assurance</a>
-        <div class="nav-links">
-            <a th:href="@{/dashboard}" class="nav-link">Tableau de bord</a>
-            <a th:href="@{/client/contrats}" class="nav-link active">Mes contrats</a>
-            <a th:href="@{/client/paiements}" class="nav-link">Mes paiements</a>
-            <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn-logout">Se déconnecter</button>
-            </form>
-        </div>
-    </nav>
+    <div th:replace="~{fragments/navbar :: navbar('contrats')}"></div>
 
     <div class="container">
         <div class="card">

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<nav class="navbar" th:fragment="navbar(activePage)">
+    <a th:href="@{/dashboard}" class="navbar-brand">Portail Assurance</a>
+
+    <div class="nav-links">
+        <a th:href="@{/dashboard}"
+           th:classappend="${activePage == 'dashboard'} ? ' active'"
+           class="nav-link">Tableau de bord</a>
+
+        <!-- Liens CLIENT -->
+        <th:block sec:authorize="hasRole('CLIENT')">
+            <a th:href="@{/client/contrats}"
+               th:classappend="${activePage == 'contrats'} ? ' active'"
+               class="nav-link">Mes contrats</a>
+            <a th:href="@{/client/sinistres}"
+               th:classappend="${activePage == 'sinistres'} ? ' active'"
+               class="nav-link">Mes sinistres</a>
+            <a th:href="@{/client/paiements}"
+               th:classappend="${activePage == 'paiements'} ? ' active'"
+               class="nav-link">Mes paiements</a>
+            <a th:href="@{/client/assistant}"
+               th:classappend="${activePage == 'assistant'} ? ' active'"
+               class="nav-link">Assistant IA</a>
+        </th:block>
+
+        <!-- Liens AGENT -->
+        <th:block sec:authorize="hasRole('AGENT')">
+            <a th:href="@{/agent/contrats}"
+               th:classappend="${activePage == 'contrats'} ? ' active'"
+               class="nav-link">Contrats</a>
+            <a th:href="@{/agent/sinistres}"
+               th:classappend="${activePage == 'sinistres'} ? ' active'"
+               class="nav-link">Sinistres</a>
+            <a th:href="@{/agent/remboursements}"
+               th:classappend="${activePage == 'remboursements'} ? ' active'"
+               class="nav-link">Remboursements</a>
+            <a th:href="@{/agent/statistiques}"
+               th:classappend="${activePage == 'statistiques'} ? ' active'"
+               class="nav-link">Statistiques</a>
+        </th:block>
+
+        <!-- Liens ADMIN -->
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/utilisateurs}"
+               th:classappend="${activePage == 'utilisateurs'} ? ' active'"
+               class="nav-link">Utilisateurs</a>
+            <a th:href="@{/admin/assurances}"
+               th:classappend="${activePage == 'assurances'} ? ' active'"
+               class="nav-link">Assurances</a>
+            <a th:href="@{/agent/contrats}"
+               th:classappend="${activePage == 'contrats'} ? ' active'"
+               class="nav-link">Contrats</a>
+            <a th:href="@{/agent/sinistres}"
+               th:classappend="${activePage == 'sinistres'} ? ' active'"
+               class="nav-link">Sinistres</a>
+            <a th:href="@{/agent/remboursements}"
+               th:classappend="${activePage == 'remboursements'} ? ' active'"
+               class="nav-link">Remboursements</a>
+            <a th:href="@{/agent/statistiques}"
+               th:classappend="${activePage == 'statistiques'} ? ' active'"
+               class="nav-link">Statistiques</a>
+        </th:block>
+
+        <!-- Déconnexion Spring Security -->
+        <form th:action="@{/logout}" method="post" style="display:inline; margin:0;">
+            <button type="submit" class="btn-logout">Se déconnecter</button>
+        </form>
+    </div>
+</nav>
+
+</body>
+</html>

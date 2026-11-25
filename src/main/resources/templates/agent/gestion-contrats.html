@@ -8,18 +8,7 @@
 </head>
 <body>
 
-    <nav class="navbar">
-        <a th:href="@{/dashboard}" class="navbar-brand">Portail Assurance</a>
-        <div class="nav-links">
-            <a th:href="@{/dashboard}" class="nav-link">Tableau de bord</a>
-            <a th:href="@{/agent/contrats}" class="nav-link active">Contrats</a>
-            <a th:href="@{/agent/sinistres}" class="nav-link">Sinistres</a>
-            <a th:href="@{/agent/remboursements}" class="nav-link">Remboursements</a>
-            <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn-logout">Se déconnecter</button>
-            </form>
-        </div>
-    </nav>
+    <div th:replace="~{fragments/navbar :: navbar('contrats')}"></div>
 
     <div class="container wide">
         <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>

@@ -8,16 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <nav class="navbar">
-        <div class="navbar-brand">
-            Portail Assurance
-        </div>
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="btn-logout">
-                Se déconnecter
-            </button>
-        </form>
-    </nav>
+    <div th:replace="~{fragments/navbar :: navbar('dashboard')}"></div>
     <div class="container">
         <div class="profile-card">
             <h1 class="welcome-title">Bienvenue, <span th:text="${utilisateur != null ? utilisateur.prenom + ' ' + utilisateur.nom : ''}">Utilisateur</span></h1>
