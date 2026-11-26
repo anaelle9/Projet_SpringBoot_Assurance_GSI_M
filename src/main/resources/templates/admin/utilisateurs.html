@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -11,14 +12,24 @@
     <div th:replace="~{fragments/navbar :: navbar('utilisateurs')}"></div>
 
     <div class="container wide">
-        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div th:if="${successMessage}"
+             class="alert alert-success"
+             th:text="${successMessage}"></div>
+
+        <div th:if="${errorMessage}"
+             class="alert alert-error"
+             th:text="${errorMessage}"></div>
 
         <div class="card">
+
             <div class="header-row">
                 <div>
                     <h1 class="page-title">Gestion des utilisateurs</h1>
-                    <p class="page-subtitle">Ajoutez, modifiez ou supprimez les comptes clients, agents et administrateurs</p>
+                    <p class="page-subtitle">
+                        Ajoutez, modifiez, désactivez ou supprimez les comptes clients,
+                        agents et administrateurs
+                    </p>
                 </div>
             </div>
 
@@ -31,151 +42,316 @@
                             <th>Rôle</th>
                             <th>Créé le</th>
                             <th>Détails</th>
+                            <th>État du compte</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         <tr th:each="u : ${utilisateurs}">
-                            <td th:text="${u.prenom + ' ' + u.nom}">Paul Durand</td>
-                            <td th:text="${u.email}">client1@assurance.fr</td>
-                            <td><span class="role-badge" th:text="${u.role.name()}">CLIENT</span></td>
-                            <td th:text="${u.dateCreation != null ? #temporals.format(u.dateCreation, 'dd/MM/yyyy') : '-'}">01/01/2026</td>
-                            <td th:text="${@adminUtilisateurService.details(u)}">-</td>
+
+                            <td th:text="${u.prenom + ' ' + u.nom}">
+                                Paul Durand
+                            </td>
+
+                            <td th:text="${u.email}">
+                                client1@assurance.fr
+                            </td>
+
+                            <td>
+                                <span class="role-badge"
+                                      th:text="${u.role.name()}">
+                                    CLIENT
+                                </span>
+                            </td>
+
+                            <td th:text="${u.dateCreation != null
+                                ? #temporals.format(u.dateCreation, 'dd/MM/yyyy')
+                                : '-'}">
+                                01/01/2026
+                            </td>
+
+                            <td th:text="${@adminUtilisateurService.details(u)}">
+                                -
+                            </td>
+
+                            <!-- NOUVEAU : état du compte -->
+                            <td>
+                                <span th:if="${u.actif}"
+                                      style="color: #15803d; font-weight: 600;">
+                                    Actif
+                                </span>
+
+                                <span th:unless="${u.actif}"
+                                      style="color: #b91c1c; font-weight: 600;">
+                                    Désactivé
+                                </span>
+                            </td>
+
                             <td>
                                 <div class="action-links">
-                                    <a th:href="@{/admin/utilisateurs(edit=${u.id})}" class="btn-action-secondary btn-small">Modifier</a>
-                                    <form th:action="@{/admin/utilisateurs/{id}/supprimer(id=${u.id})}" method="post"
-                                          style="display:inline;"
-                                          onsubmit="return confirm('Supprimer ce compte définitivement ?');">
-                                        <button type="submit" class="btn-resilier">Supprimer</button>
+
+                                    <!-- Bouton existant : modification -->
+                                    <a th:href="@{/admin/utilisateurs(edit=${u.id})}"
+                                       class="btn-action-secondary btn-small">
+                                        Modifier
+                                    </a>
+
+                                    <!-- NOUVEAU : désactiver un compte actif -->
+                                    <form th:if="${u.actif}"
+                                          th:action="@{/admin/utilisateurs/{id}/desactiver(id=${u.id})}"
+                                          method="post"
+                                          style="display: inline;"
+                                          onsubmit="return confirm('Désactiver ce compte ?');">
+
+                                        <button type="submit" class="btn-resilier">
+                                            Désactiver
+                                        </button>
                                     </form>
+
+                                    <!-- NOUVEAU : réactiver un compte inactif -->
+                                    <form th:unless="${u.actif}"
+                                          th:action="@{/admin/utilisateurs/{id}/reactiver(id=${u.id})}"
+                                          method="post"
+                                          style="display: inline;">
+
+                                        <button type="submit"
+                                                class="btn-action-secondary btn-small">
+                                            Réactiver
+                                        </button>
+                                    </form>
+
+                                    <!-- Bouton existant : suppression -->
+                                    <form th:action="@{/admin/utilisateurs/{id}/supprimer(id=${u.id})}"
+                                          method="post"
+                                          style="display: inline;"
+                                          onsubmit="return confirm('Supprimer ce compte définitivement ?');">
+
+                                        <button type="submit" class="btn-resilier">
+                                            Supprimer
+                                        </button>
+                                    </form>
+
                                 </div>
                             </td>
+
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
+
         <!-- Formulaire de modification (visible seulement si ?edit=id) -->
         <div class="card" th:if="${formulaireEdition != null}">
+
             <h2 class="section-title">Modifier le compte</h2>
-            <form th:action="@{/admin/utilisateurs/{id}/modifier(id=${editionId})}" method="post">
+
+            <form th:action="@{/admin/utilisateurs/{id}/modifier(id=${editionId})}"
+                  method="post">
+
                 <div class="form-row">
+
                     <div class="form-group">
                         <label for="e-nom">Nom</label>
-                        <input type="text" id="e-nom" name="nom" class="form-control" th:value="${formulaireEdition.nom()}" required>
+                        <input type="text" id="e-nom" name="nom"
+                               class="form-control"
+                               th:value="${formulaireEdition.nom()}" required>
                     </div>
+
                     <div class="form-group">
                         <label for="e-prenom">Prénom</label>
-                        <input type="text" id="e-prenom" name="prenom" class="form-control" th:value="${formulaireEdition.prenom()}" required>
+                        <input type="text" id="e-prenom" name="prenom"
+                               class="form-control"
+                               th:value="${formulaireEdition.prenom()}" required>
                     </div>
+
                     <div class="form-group">
                         <label for="e-email">Email</label>
-                        <input type="email" id="e-email" name="email" class="form-control" th:value="${formulaireEdition.email()}" required>
+                        <input type="email" id="e-email" name="email"
+                               class="form-control"
+                               th:value="${formulaireEdition.email()}" required>
                     </div>
+
                 </div>
 
                 <div class="form-row">
+
                     <div class="form-group">
                         <label for="e-role">Rôle</label>
                         <select id="e-role" name="role" class="form-control">
-                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
-                                    th:selected="${formulaireEdition.role() == r}"></option>
+                            <option th:each="r : ${roles}"
+                                    th:value="${r}"
+                                    th:text="${r}"
+                                    th:selected="${formulaireEdition.role() == r}">
+                            </option>
                         </select>
                     </div>
+
                     <div class="form-group">
                         <label for="e-tel">Téléphone (client)</label>
-                        <input type="text" id="e-tel" name="telephone" class="form-control" th:value="${formulaireEdition.telephone()}">
+                        <input type="text" id="e-tel" name="telephone"
+                               class="form-control"
+                               th:value="${formulaireEdition.telephone()}">
                     </div>
+
                     <div class="form-group">
                         <label for="e-adr">Adresse (client)</label>
-                        <input type="text" id="e-adr" name="adresse" class="form-control" th:value="${formulaireEdition.adresse()}">
+                        <input type="text" id="e-adr" name="adresse"
+                               class="form-control"
+                               th:value="${formulaireEdition.adresse()}">
                     </div>
+
                 </div>
 
                 <div class="form-row">
+
                     <div class="form-group">
-                        <label for="e-secu">N° sécurité sociale (client)</label>
-                        <input type="text" id="e-secu" name="numeroSecuriteSociale" class="form-control" th:value="${formulaireEdition.numeroSecuriteSociale()}">
+                        <label for="e-secu">
+                            N° sécurité sociale (client)
+                        </label>
+                        <input type="text" id="e-secu"
+                               name="numeroSecuriteSociale"
+                               class="form-control"
+                               th:value="${formulaireEdition.numeroSecuriteSociale()}">
                     </div>
+
                     <div class="form-group">
                         <label for="e-mat">Matricule (agent)</label>
-                        <input type="text" id="e-mat" name="matricule" class="form-control" th:value="${formulaireEdition.matricule()}">
+                        <input type="text" id="e-mat" name="matricule"
+                               class="form-control"
+                               th:value="${formulaireEdition.matricule()}">
                     </div>
+
                     <div class="form-group">
-                        <label for="e-mdp">Nouveau mot de passe (vide = inchangé)</label>
-                        <input type="password" id="e-mdp" name="motDePasse" class="form-control">
+                        <label for="e-mdp">
+                            Nouveau mot de passe (vide = inchangé)
+                        </label>
+                        <input type="password" id="e-mdp"
+                               name="motDePasse"
+                               class="form-control">
                     </div>
+
                 </div>
 
                 <div class="action-links">
-                    <button type="submit" class="btn-action">Enregistrer</button>
-                    <a th:href="@{/admin/utilisateurs}" class="btn-action-secondary">Annuler</a>
+                    <button type="submit" class="btn-action">
+                        Enregistrer
+                    </button>
+
+                    <a th:href="@{/admin/utilisateurs}"
+                       class="btn-action-secondary">
+                        Annuler
+                    </a>
                 </div>
+
             </form>
         </div>
+
 
         <!-- Formulaire de création -->
         <div class="card">
+
             <h2 class="section-title">Ajouter un compte</h2>
-            <form th:action="@{/admin/utilisateurs/creer}" method="post">
+
+            <form th:action="@{/admin/utilisateurs/creer}"
+                  method="post">
+
                 <div class="form-row">
+
                     <div class="form-group">
                         <label for="c-nom">Nom</label>
-                        <input type="text" id="c-nom" name="nom" class="form-control" th:value="${formulaire.nom()}" required>
+                        <input type="text" id="c-nom" name="nom"
+                               class="form-control"
+                               th:value="${formulaire.nom()}" required>
                     </div>
+
                     <div class="form-group">
                         <label for="c-prenom">Prénom</label>
-                        <input type="text" id="c-prenom" name="prenom" class="form-control" th:value="${formulaire.prenom()}" required>
+                        <input type="text" id="c-prenom" name="prenom"
+                               class="form-control"
+                               th:value="${formulaire.prenom()}" required>
                     </div>
+
                     <div class="form-group">
                         <label for="c-email">Email</label>
-                        <input type="email" id="c-email" name="email" class="form-control" th:value="${formulaire.email()}" required>
+                        <input type="email" id="c-email" name="email"
+                               class="form-control"
+                               th:value="${formulaire.email()}" required>
                     </div>
+
                 </div>
 
                 <div class="form-row">
+
                     <div class="form-group">
                         <label for="c-role">Rôle</label>
                         <select id="c-role" name="role" class="form-control">
-                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
-                                    th:selected="${formulaire.role() == r}"></option>
+                            <option th:each="r : ${roles}"
+                                    th:value="${r}"
+                                    th:text="${r}"
+                                    th:selected="${formulaire.role() == r}">
+                            </option>
                         </select>
                     </div>
+
                     <div class="form-group">
                         <label for="c-mdp">Mot de passe</label>
-                        <input type="password" id="c-mdp" name="motDePasse" class="form-control" required>
+                        <input type="password" id="c-mdp"
+                               name="motDePasse"
+                               class="form-control" required>
                     </div>
+
                 </div>
 
                 <div class="form-row">
+
                     <div class="form-group">
                         <label for="c-tel">Téléphone (client)</label>
-                        <input type="text" id="c-tel" name="telephone" class="form-control" th:value="${formulaire.telephone()}">
+                        <input type="text" id="c-tel" name="telephone"
+                               class="form-control"
+                               th:value="${formulaire.telephone()}">
                     </div>
+
                     <div class="form-group">
                         <label for="c-adr">Adresse (client)</label>
-                        <input type="text" id="c-adr" name="adresse" class="form-control" th:value="${formulaire.adresse()}">
+                        <input type="text" id="c-adr" name="adresse"
+                               class="form-control"
+                               th:value="${formulaire.adresse()}">
                     </div>
+
                     <div class="form-group">
-                        <label for="c-secu">N° sécurité sociale (client)</label>
-                        <input type="text" id="c-secu" name="numeroSecuriteSociale" class="form-control" th:value="${formulaire.numeroSecuriteSociale()}">
+                        <label for="c-secu">
+                            N° sécurité sociale (client)
+                        </label>
+                        <input type="text" id="c-secu"
+                               name="numeroSecuriteSociale"
+                               class="form-control"
+                               th:value="${formulaire.numeroSecuriteSociale()}">
                     </div>
+
                 </div>
 
                 <div class="form-row">
+
                     <div class="form-group">
                         <label for="c-mat">Matricule (agent)</label>
-                        <input type="text" id="c-mat" name="matricule" class="form-control" th:value="${formulaire.matricule()}">
+                        <input type="text" id="c-mat" name="matricule"
+                               class="form-control"
+                               th:value="${formulaire.matricule()}">
                     </div>
+
                 </div>
 
                 <div class="action-links">
-                    <button type="submit" class="btn-action">Créer le compte</button>
+                    <button type="submit" class="btn-action">
+                        Créer le compte
+                    </button>
                 </div>
+
             </form>
         </div>
+
     </div>
 
 </body>

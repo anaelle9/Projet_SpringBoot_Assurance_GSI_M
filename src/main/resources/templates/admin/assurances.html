@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Gestion des assurances - Portail Assurance</title>
+
+    <!-- Utilisation du CSS commun du projet -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+    <!-- Barre de navigation commune -->
+    <div th:replace="~{fragments/navbar :: navbar('assurances')}"></div>
+
+    <div class="container wide">
+
+        <!-- Messages de confirmation ou d'erreur -->
+        <div th:if="${successMessage}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${errorMessage}"
+             class="alert alert-error"
+             th:text="${errorMessage}">
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- TITRE DE LA PAGE -->
+        <!-- ========================================= -->
+
+        <div class="card">
+
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">
+                        Gestion des assurances et garanties
+                    </h1>
+
+                    <p class="page-subtitle">
+                        Gérez les formules d'assurance,
+                        leurs tarifs, les garanties
+                        et les plafonds d'indemnisation.
+                    </p>
+                </div>
+            </div>
+
+            <div class="message-info">
+                <strong>Important :</strong>
+                une garantie peut être utilisée par plusieurs
+                formules d'assurance. Modifier son plafond
+                modifie ce plafond pour toutes les formules
+                auxquelles elle est associée.
+            </div>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- 1. LISTE DES TYPES D'ASSURANCE -->
+        <!-- ========================================= -->
+
+        <div class="card">
+
+            <h2 class="section-title">
+                Types d'assurance existants
+            </h2>
+
+            <!-- Si aucune assurance n'existe -->
+            <div th:if="${#lists.isEmpty(assurances)}"
+                 class="empty-state">
+                Aucun type d'assurance enregistré.
+            </div>
+
+            <!-- Tableau des assurances -->
+            <div th:unless="${#lists.isEmpty(assurances)}"
+                 class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Description</th>
+                            <th>Prix de base</th>
+                            <th>Garanties associées</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="a : ${assurances}">
+
+                            <!-- Nom de l'assurance -->
+                            <td>
+                                <strong th:text="${a.nom}">
+                                    Assurance auto
+                                </strong>
+                            </td>
+
+                            <!-- Description -->
+                            <td th:text="${a.description != null
+                                      && !a.description.isBlank()
+                                      ? a.description : '-'}">
+                                Description
+                            </td>
+
+                            <!-- Prix de base -->
+                            <td class="montant"
+                                th:text="${#numbers.formatDecimal(
+                                    a.prixDeBase, 1, 2) + ' €'}">
+                                0,00 €
+                            </td>
+
+                            <!-- Gestion des garanties associées -->
+                            <td>
+
+                                <!-- Cas où aucune garantie n'est associée -->
+                                <p th:if="${#lists.isEmpty(a.garanties)}"
+                                   class="texte-secondaire">
+                                    Aucune garantie associée.
+                                </p>
+
+                                <!-- Liste des garanties déjà associées -->
+                                <div th:each="g : ${a.garanties}"
+                                     class="garantie-item">
+
+                                    <span th:text="${g.nom}">
+                                        Garantie
+                                    </span>
+
+                                    <span class="texte-secondaire"
+                                          th:text="${'('
+                                            + #numbers.formatDecimal(
+                                                g.montantPlafond, 1, 2)
+                                            + ' €)'}">
+                                        (0,00 €)
+                                    </span>
+
+                                    <!-- Retirer une garantie de la formule -->
+                                    <form th:action="@{/admin/assurances/{aid}/garanties/{gid}/retirer(
+                                              aid=${a.id},
+                                              gid=${g.id})}"
+                                          method="post"
+                                          onsubmit="return confirm('Retirer cette garantie de la formule ?');">
+
+                                        <button type="submit"
+                                                class="btn-retirer"
+                                                title="Retirer cette garantie">
+                                            ×
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                                <!-- Associer une nouvelle garantie -->
+                                <form th:if="${!#lists.isEmpty(garanties)}"
+                                      th:action="@{/admin/assurances/{id}/garanties/ajouter(id=${a.id})}"
+                                      method="post"
+                                      class="ajout-garantie">
+
+                                    <select name="garantieId"
+                                            class="form-control"
+                                            required>
+
+                                        <option value="">
+                                            Choisir une garantie
+                                        </option>
+
+                                        <option th:each="g : ${garanties}"
+                                                th:value="${g.id}"
+                                                th:text="${g.nom}">
+                                            Garantie
+                                        </option>
+
+                                    </select>
+
+                                    <button type="submit"
+                                            class="btn-action-secondary btn-small">
+                                        Associer
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                            <!-- Bouton de modification -->
+                            <td>
+
+                                <a th:href="@{/admin/assurances(
+                                      editAssurance=${a.id})}"
+                                   class="btn-action-secondary btn-small">
+                                    Modifier
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- 2. MODIFIER UN TYPE D'ASSURANCE -->
+        <!-- ========================================= -->
+
+        <!-- Ce formulaire apparaît après avoir cliqué sur Modifier -->
+        <div class="card"
+             th:if="${assuranceEnEdition != null}">
+
+            <h2 class="section-title">
+                Modifier un type d'assurance
+            </h2>
+
+            <form th:action="@{/admin/assurances/{id}/modifier(
+                      id=${assuranceEnEdition.id})}"
+                  method="post">
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="e-assurance-nom">
+                            Nom de l'assurance
+                        </label>
+
+                        <input type="text"
+                               id="e-assurance-nom"
+                               name="nom"
+                               class="form-control"
+                               th:value="${assuranceEnEdition.nom}"
+                               maxlength="100"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="e-assurance-prix">
+                            Prix de base (€)
+                        </label>
+
+                        <input type="number"
+                               id="e-assurance-prix"
+                               name="prixDeBase"
+                               class="form-control"
+                               th:value="${assuranceEnEdition.prixDeBase}"
+                               min="0"
+                               step="0.01"
+                               required>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="e-assurance-description">
+                        Description
+                    </label>
+
+                    <textarea id="e-assurance-description"
+                              name="description"
+                              class="form-control"
+                              rows="3"
+                              th:text="${assuranceEnEdition.description}">
+                    </textarea>
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-action">
+                        Enregistrer les modifications
+                    </button>
+
+                    <a th:href="@{/admin/assurances}"
+                       class="btn-action-secondary">
+                        Annuler
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- 3. CRÉER UN TYPE D'ASSURANCE -->
+        <!-- ========================================= -->
+
+        <div class="card">
+
+            <h2 class="section-title">
+                Ajouter un type d'assurance
+            </h2>
+
+            <form th:action="@{/admin/assurances/creer}"
+                  method="post">
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="c-assurance-nom">
+                            Nom de l'assurance
+                        </label>
+
+                        <input type="text"
+                               id="c-assurance-nom"
+                               name="nom"
+                               class="form-control"
+                               maxlength="100"
+                               placeholder="Ex. Assurance habitation"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="c-assurance-prix">
+                            Prix de base (€)
+                        </label>
+
+                        <input type="number"
+                               id="c-assurance-prix"
+                               name="prixDeBase"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               placeholder="Ex. 250.00"
+                               required>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="c-assurance-description">
+                        Description
+                    </label>
+
+                    <textarea id="c-assurance-description"
+                              name="description"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Description de la formule d'assurance">
+                    </textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-action">
+                        Créer l'assurance
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- 4. LISTE DES GARANTIES -->
+        <!-- ========================================= -->
+
+        <div class="card">
+
+            <h2 class="section-title">
+                Garanties existantes
+            </h2>
+
+            <!-- Aucune garantie enregistrée -->
+            <div th:if="${#lists.isEmpty(garanties)}"
+                 class="empty-state">
+                Aucune garantie enregistrée.
+            </div>
+
+            <!-- Tableau des garanties -->
+            <div th:unless="${#lists.isEmpty(garanties)}"
+                 class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Description</th>
+                            <th>Plafond d'indemnisation</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="g : ${garanties}">
+
+                            <td>
+                                <strong th:text="${g.nom}">
+                                    Vol
+                                </strong>
+                            </td>
+
+                            <td th:text="${g.description != null
+                                      && !g.description.isBlank()
+                                      ? g.description : '-'}">
+                                Description
+                            </td>
+
+                            <td class="montant"
+                                th:text="${#numbers.formatDecimal(
+                                    g.montantPlafond, 1, 2) + ' €'}">
+                                0,00 €
+                            </td>
+
+                            <td>
+                                <a th:href="@{/admin/assurances(
+                                      editGarantie=${g.id})}"
+                                   class="btn-action-secondary btn-small">
+                                    Modifier
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- 5. MODIFIER UNE GARANTIE ET SON PLAFOND -->
+        <!-- ========================================= -->
+
+        <div class="card"
+             th:if="${garantieEnEdition != null}">
+
+            <h2 class="section-title">
+                Modifier une garantie
+            </h2>
+
+            <form th:action="@{/admin/assurances/garanties/{id}/modifier(
+                      id=${garantieEnEdition.id})}"
+                  method="post">
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="e-garantie-nom">
+                            Nom de la garantie
+                        </label>
+
+                        <input type="text"
+                               id="e-garantie-nom"
+                               name="nom"
+                               class="form-control"
+                               th:value="${garantieEnEdition.nom}"
+                               maxlength="100"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="e-garantie-plafond">
+                            Plafond d'indemnisation (€)
+                        </label>
+
+                        <input type="number"
+                               id="e-garantie-plafond"
+                               name="montantPlafond"
+                               class="form-control"
+                               th:value="${garantieEnEdition.montantPlafond}"
+                               min="0.01"
+                               step="0.01"
+                               required>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="e-garantie-description">
+                        Description
+                    </label>
+
+                    <textarea id="e-garantie-description"
+                              name="description"
+                              class="form-control"
+                              rows="3"
+                              th:text="${garantieEnEdition.description}">
+                    </textarea>
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-action">
+                        Enregistrer les modifications
+                    </button>
+
+                    <a th:href="@{/admin/assurances}"
+                       class="btn-action-secondary">
+                        Annuler
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- 6. CRÉER UNE GARANTIE -->
+        <!-- ========================================= -->
+
+        <div class="card">
+
+            <h2 class="section-title">
+                Ajouter une garantie
+            </h2>
+
+            <form th:action="@{/admin/assurances/garanties/creer}"
+                  method="post">
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="c-garantie-nom">
+                            Nom de la garantie
+                        </label>
+
+                        <input type="text"
+                               id="c-garantie-nom"
+                               name="nom"
+                               class="form-control"
+                               maxlength="100"
+                               placeholder="Ex. Dégâts des eaux"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="c-garantie-plafond">
+                            Plafond d'indemnisation (€)
+                        </label>
+
+                        <input type="number"
+                               id="c-garantie-plafond"
+                               name="montantPlafond"
+                               class="form-control"
+                               min="0.01"
+                               step="0.01"
+                               placeholder="Ex. 15000.00"
+                               required>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="c-garantie-description">
+                        Description
+                    </label>
+
+                    <textarea id="c-garantie-description"
+                              name="description"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Description de la couverture">
+                    </textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-action">
+                        Créer la garantie
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
