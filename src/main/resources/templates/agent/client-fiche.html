@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Fiche client ' + fiche.client.prenom + ' ' + fiche.client.nom + ' - Portail Assurance'}">Fiche client - Portail Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/navbar :: navbar('clients')}"></div>
+
+    <div class="container wide" th:with="c=${fiche.client}, retour=${'/agent/clients/' + fiche.client.id}">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="action-links" style="margin-bottom: 16px;">
+            <a th:href="@{/agent/clients}" class="btn-action-secondary btn-small">&larr; Tous les clients</a>
+        </div>
+
+        <!-- Identité -->
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title" th:text="${c.prenom + ' ' + c.nom}">Paul Durand</h1>
+                    <p class="page-subtitle">
+                        Client depuis le <span th:text="${#temporals.format(c.dateCreation, 'dd/MM/yyyy')}">01/01/2026</span>
+                        &middot;
+                        <span th:if="${c.actif}" class="badge badge-ACTIF">COMPTE ACTIF</span>
+                        <span th:unless="${c.actif}" class="badge badge-SUSPENDU">COMPTE DÉSACTIVÉ</span>
+                    </p>
+                </div>
+                <a th:if="${c.actif}" th:href="@{/agent/contrats/nouveau(clientId=${c.id})}" class="btn-action">+ Nouveau contrat</a>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Email</div>
+                    <div class="info-value" th:text="${c.email}">client1@assurance.fr</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Téléphone</div>
+                    <div class="info-value" th:text="${c.telephone != null ? c.telephone : '-'}">0601020301</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Adresse</div>
+                    <div class="info-value" th:text="${c.adresse != null ? c.adresse : '-'}">1 rue de Paris</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">N° sécurité sociale</div>
+                    <div class="info-value" th:text="${c.numeroSecuriteSociale != null ? c.numeroSecuriteSociale : '-'}">1800175000001</div>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Total payé</div>
+                    <div class="info-value" th:text="${#numbers.formatDecimal(fiche.totalPaye, 1, 2, 'POINT') + ' €'}">0.00 €</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Reste à payer</div>
+                    <div class="info-value" th:text="${#numbers.formatDecimal(fiche.resteAPayer, 1, 2, 'POINT') + ' €'}">0.00 €</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Échéances en retard</div>
+                    <div class="info-value" th:text="${fiche.nbRetards}"
+                         th:style="${fiche.nbRetards > 0} ? 'color:#b91c1c' : ''">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Sinistres déclarés</div>
+                    <div class="info-value" th:text="${#lists.size(fiche.sinistres)}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contrats -->
+        <div class="card">
+            <h2 class="section-title">Contrats</h2>
+            <div th:if="${#lists.isEmpty(fiche.contrats)}" class="empty-state">Aucun contrat.</div>
+            <div th:if="${!#lists.isEmpty(fiche.contrats)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N° Contrat</th>
+                            <th>Formule</th>
+                            <th>Période</th>
+                            <th>Prime annuelle</th>
+                            <th>Garanties</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ct : ${fiche.contrats}">
+                            <td style="white-space: nowrap;"><strong th:text="${ct.numeroContrat}">CT-2026-001</strong></td>
+                            <td th:text="${ct.typeAssurance.nom}">Auto</td>
+                            <td style="white-space: nowrap;">
+                                <span th:text="${#temporals.format(ct.dateDebut, 'dd/MM/yyyy')}">01/01/2026</span>
+                                &rarr;
+                                <span th:text="${#temporals.format(ct.dateFin, 'dd/MM/yyyy')}">31/12/2027</span>
+                            </td>
+                            <td class="montant" th:text="${#numbers.formatDecimal(ct.prime, 1, 2, 'POINT') + ' €'}">450.00 €</td>
+                            <td>
+                                <span th:each="g, st : ${ct.garanties}" th:text="${g.nom + (st.last ? '' : ', ')}">RC</span>
+                                <span th:if="${#lists.isEmpty(ct.garanties)}" class="muted">Aucune</span>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="' badge-' + ${ct.statut.name()}" th:text="${ct.statut.name()}">ACTIF</span>
+                            </td>
+                            <td>
+                                <div class="action-links">
+                                    <a th:if="${ct.statut.name() != 'RESILIE'}"
+                                       th:href="@{/agent/contrats/{id}/modifier(id=${ct.id})}"
+                                       class="btn-action-secondary btn-small">Modifier</a>
+                                    <form th:if="${ct.statut.name() == 'ACTIF' || ct.statut.name() == 'SUSPENDU'}"
+                                          th:action="@{/agent/contrats/{id}/echeancier(id=${ct.id})}" method="post" style="display:inline;">
+                                        <input type="hidden" name="retour" th:value="${retour}">
+                                        <button type="submit" class="btn-action-secondary btn-small">Compléter l'échéancier</button>
+                                    </form>
+                                    <a th:if="${ct.statut.name() != 'EN_ATTENTE'}"
+                                       th:href="@{/agent/paiements(contratId=${ct.id}, q=${ct.numeroContrat})}"
+                                       class="btn-action-secondary btn-small">Paiements</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="texte-secondaire" style="margin-top: 12px;">
+                Activation, suspension, résiliation et renouvellement se font depuis
+                <a th:href="@{/agent/contrats(q=${c.email})}">la gestion des contrats</a>.
+            </p>
+        </div>
+
+        <!-- Sinistres -->
+        <div class="card">
+            <h2 class="section-title">Sinistres</h2>
+            <div th:if="${#lists.isEmpty(fiche.sinistres)}" class="empty-state">Aucun sinistre déclaré.</div>
+            <div th:if="${!#lists.isEmpty(fiche.sinistres)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N° Sinistre</th>
+                            <th>Contrat</th>
+                            <th>Type</th>
+                            <th>Survenu le</th>
+                            <th>Montant estimé</th>
+                            <th>Indemnisation</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${fiche.sinistres}">
+                            <td><strong th:text="${s.numeroSinistre}">SIN-2026-001</strong></td>
+                            <td th:text="${s.contrat.numeroContrat}">CT-2026-001</td>
+                            <td th:text="${#strings.replace(s.typeSinistre.name(), '_', ' ')}">VOL</td>
+                            <td th:text="${#temporals.format(s.dateSurvenance, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td class="montant" th:text="${s.montantEstime != null ? #numbers.formatDecimal(s.montantEstime, 1, 2, 'POINT') + ' €' : '-'}">1000.00 €</td>
+                            <td class="montant" th:text="${s.montantIndemnisation != null ? #numbers.formatDecimal(s.montantIndemnisation, 1, 2, 'POINT') + ' €' : '-'}">-</td>
+                            <td><span class="badge" th:classappend="' badge-' + ${s.statut.name()}" th:text="${#strings.replace(s.statut.name(), '_', ' ')}">DECLARE</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="texte-secondaire" style="margin-top: 12px;">
+                Le traitement des sinistres se fait depuis <a th:href="@{/agent/sinistres}">la gestion des sinistres</a>.
+            </p>
+        </div>
+
+        <!-- Paiements -->
+        <div class="card">
+            <h2 class="section-title">Paiements</h2>
+            <div th:if="${#lists.isEmpty(fiche.paiements)}" class="empty-state">Aucun paiement.</div>
+            <div th:if="${!#lists.isEmpty(fiche.paiements)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Contrat</th>
+                            <th>Échéance</th>
+                            <th>Montant</th>
+                            <th>Mode</th>
+                            <th>Payé le</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${fiche.paiements}"
+                            th:with="enRetard=${p.statut.name() == 'EN_ATTENTE' && p.dateEcheance.isBefore(aujourdhui)}">
+                            <td style="white-space: nowrap;"><strong th:text="${p.identifiantTransaction}">PAY-CT-2026-001-01</strong></td>
+                            <td th:text="${p.contrat.numeroContrat}">CT-2026-001</td>
+                            <td th:text="${#temporals.format(p.dateEcheance, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td class="montant" th:text="${#numbers.formatDecimal(p.montant, 1, 2, 'POINT') + ' €'}">37.50 €</td>
+                            <td th:text="${p.statut.name() == 'VALIDE' ? #strings.replace(p.modePaiement.name(), '_', ' ') : '-'}">PRELEVEMENT</td>
+                            <td th:text="${p.datePaiement != null ? #temporals.format(p.datePaiement, 'dd/MM/yyyy') : '-'}">-</td>
+                            <td>
+                                <span th:if="${enRetard}" class="badge badge-ECHOUE">EN RETARD</span>
+                                <span th:unless="${enRetard}" class="badge" th:classappend="' badge-' + ${p.statut.name()}"
+                                      th:text="${#strings.replace(p.statut.name(), '_', ' ')}">VALIDE</span>
+                            </td>
+                            <td>
+                                <div th:replace="~{agent/paiements :: actionsPaiement(${p}, ${retour})}"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

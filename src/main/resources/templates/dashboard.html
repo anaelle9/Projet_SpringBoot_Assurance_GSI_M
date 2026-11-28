@@ -109,8 +109,17 @@
                     </a>
                 </th:block>
                 <th:block th:if="${utilisateur != null && utilisateur.role.name() == 'AGENT'}">
+                    <a th:href="@{/agent/clients}" class="btn-action">
+                        Portefeuille clients
+                    </a>
                     <a th:href="@{/agent/contrats}" class="btn-action">
                         Gestion des contrats
+                    </a>
+                    <a th:href="@{/agent/paiements}" class="btn-action">
+                        Gestion des paiements
+                    </a>
+                    <a th:href="@{/agent/garanties}" class="btn-action btn-action-secondary">
+                        Gestion des garanties
                     </a>
                     <a th:href="@{/agent/remboursements}" class="btn-action">
                         Gestion des remboursements
@@ -123,8 +132,14 @@
                     <a th:href="@{/admin/utilisateurs}" class="btn-action">
                         Administration des utilisateurs
                     </a>
+                    <a th:href="@{/agent/clients}" class="btn-action">
+                        Portefeuille clients
+                    </a>
                     <a th:href="@{/agent/contrats}" class="btn-action">
                         Gestion des contrats
+                    </a>
+                    <a th:href="@{/agent/paiements}" class="btn-action btn-action-secondary">
+                        Accès paiements
                     </a>
                     <a th:href="@{/agent/remboursements}" class="btn-action btn-action-secondary">
                         Accès remboursements

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${contrat == null ? 'Nouveau contrat' : 'Modifier ' + contrat.numeroContrat} + ' - Portail Assurance'">Contrat - Portail Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/navbar :: navbar('contrats')}"></div>
+
+    <div class="container" th:with="creation=${contrat == null}">
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="action-links" style="margin-bottom: 16px;">
+            <a th:if="${creation}" th:href="@{/agent/clients}" class="btn-action-secondary btn-small">&larr; Clients</a>
+            <a th:unless="${creation}" th:href="@{/agent/clients/{id}(id=${contrat.client.id})}" class="btn-action-secondary btn-small">&larr; Fiche client</a>
+            <a th:href="@{/agent/contrats}" class="btn-action-secondary btn-small">Gestion des contrats</a>
+        </div>
+
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title" th:text="${creation ? 'Nouveau contrat' : 'Modifier le contrat ' + contrat.numeroContrat}">Nouveau contrat</h1>
+                    <p class="page-subtitle" th:if="${creation}">Créez un contrat pour un client : formule, période, prime et garanties</p>
+                    <p class="page-subtitle" th:unless="${creation}">
+                        Titulaire : <strong th:text="${contrat.client.prenom + ' ' + contrat.client.nom}">Paul Durand</strong>
+                        &middot; Statut :
+                        <span class="badge" th:classappend="' badge-' + ${contrat.statut.name()}" th:text="${contrat.statut.name()}">ACTIF</span>
+                    </p>
+                </div>
+            </div>
+
+            <form th:action="${creation} ? @{/agent/contrats/nouveau} : @{/agent/contrats/{id}/modifier(id=${contrat.id})}"
+                  method="post" id="formContrat">
+
+                <div class="form-grid">
+                    <div class="form-group" th:if="${creation}">
+                        <label for="clientId">Client</label>
+                        <select id="clientId" name="clientId" class="form-control" required>
+                            <option value="">-- Choisir un client --</option>
+                            <option th:each="cl : ${clients}" th:value="${cl.id}"
+                                    th:disabled="${!cl.actif}"
+                                    th:selected="${form.clientId == cl.id}"
+                                    th:text="${cl.nom + ' ' + cl.prenom + ' — ' + cl.email + (cl.actif ? '' : ' (désactivé)')}">Durand Paul</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="typeAssuranceId">Formule d'assurance</label>
+                        <select id="typeAssuranceId" name="typeAssuranceId" class="form-control" required>
+                            <option value="">-- Choisir une formule --</option>
+                            <option th:each="t : ${types}" th:value="${t.id}"
+                                    th:selected="${form.typeAssuranceId == t.id}"
+                                    th:attr="data-prix=${t.prixDeBase},data-garanties=${#strings.listJoin(t.garanties.![id], ',')}"
+                                    th:text="${t.nom + ' — ' + #numbers.formatDecimal(t.prixDeBase, 1, 2, 'POINT') + ' € / an'}">Auto</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="dateDebut">Date de début</label>
+                        <input type="date" id="dateDebut" name="dateDebut" class="form-control" th:value="${form.dateDebut}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dateFin">Date de fin</label>
+                        <input type="date" id="dateFin" name="dateFin" class="form-control" th:value="${form.dateFin}" required>
+                        <span class="texte-secondaire">
+                            Durée rapide :
+                            <a href="#" data-duree="12">1 an</a> &middot;
+                            <a href="#" data-duree="24">2 ans</a> &middot;
+                            <a href="#" data-duree="36">3 ans</a>
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <label for="prime">Prime annuelle (€)</label>
+                        <input type="number" id="prime" name="prime" class="form-control"
+                               min="0.01" max="1000000" step="0.01" th:value="${form.prime}" required>
+                        <span class="texte-secondaire" id="mensualite"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Garanties couvertes</label>
+                    <span class="texte-secondaire">Choisir une formule coche ses garanties ; vous pouvez en ajouter ou en retirer.</span>
+                    <div>
+                        <label th:each="g : ${garanties}" class="garantie-item" style="cursor:pointer;">
+                            <input type="checkbox" name="garantieIds" th:value="${g.id}"
+                                   th:checked="${form.contientGarantie(g.id)}">
+                            <span th:text="${g.nom}">Responsabilité civile</span>
+                            <span class="texte-secondaire" th:text="${'(plafond ' + #numbers.formatDecimal(g.montantPlafond, 1, 'WHITESPACE', 0, 'POINT') + ' €)'}">(plafond 1000 €)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <label th:if="${creation}" style="display:flex; gap:8px; align-items:center; font-size:14px; margin-top:8px;">
+                    <input type="checkbox" name="activer" value="true" th:checked="${form.activer}">
+                    Activer immédiatement le contrat (génère l'échéancier mensuel des paiements)
+                </label>
+                <p th:unless="${creation}" class="message-info" style="margin-top:12px;">
+                    Si la prime ou les dates changent, les échéances <strong>non encore payées</strong> sont recalculées.
+                    Les paiements déjà encaissés ne sont jamais modifiés.
+                </p>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-action" th:text="${creation ? 'Créer le contrat' : 'Enregistrer les modifications'}">Créer le contrat</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        (function () {
+            const creation = /*[[${contrat == null}]]*/ true;
+            const type = document.getElementById('typeAssuranceId');
+            const prime = document.getElementById('prime');
+            const debut = document.getElementById('dateDebut');
+            const fin = document.getElementById('dateFin');
+            const mensualite = document.getElementById('mensualite');
+
+            function majMensualite() {
+                const v = parseFloat(prime.value);
+                mensualite.textContent = v > 0 ? 'Soit ' + (Math.round(v / 12 * 100) / 100).toFixed(2) + ' € / mois' : '';
+            }
+
+            // Changement de formule : prix de base + garanties de la formule.
+            type.addEventListener('change', function () {
+                const opt = type.options[type.selectedIndex];
+                if (!opt || !opt.value) return;
+                if (creation || !prime.value) prime.value = opt.dataset.prix;
+                const ids = (opt.dataset.garanties || '').split(',').filter(Boolean);
+                document.querySelectorAll('input[name="garantieIds"]').forEach(function (cb) {
+                    cb.checked = ids.includes(cb.value);
+                });
+                majMensualite();
+            });
+
+            document.querySelectorAll('[data-duree]').forEach(function (lien) {
+                lien.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (!debut.value) return;
+                    const d = new Date(debut.value + 'T00:00:00');
+                    d.setMonth(d.getMonth() + parseInt(lien.dataset.duree, 10));
+                    fin.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                });
+            });
+
+            prime.addEventListener('input', majMensualite);
+            majMensualite();
+        })();
+    </script>
+
+</body>
+</html>

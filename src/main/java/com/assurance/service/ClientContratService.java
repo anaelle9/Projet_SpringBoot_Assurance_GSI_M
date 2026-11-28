@@ -20,15 +20,18 @@ public class ClientContratService {
     private final TypeAssuranceRepository typeAssuranceRepository;
     private final GarantieRepository garantieRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final EcheancierService echeancierService;
 
     public ClientContratService(ContratRepository contratRepository,
                                 TypeAssuranceRepository typeAssuranceRepository,
                                 GarantieRepository garantieRepository,
-                                UtilisateurRepository utilisateurRepository) {
+                                UtilisateurRepository utilisateurRepository,
+                                EcheancierService echeancierService) {
         this.contratRepository = contratRepository;
         this.typeAssuranceRepository = typeAssuranceRepository;
         this.garantieRepository = garantieRepository;
         this.utilisateurRepository = utilisateurRepository;
+        this.echeancierService = echeancierService;
     }
 
     public Client getClientByEmail(String email) {
@@ -87,6 +90,7 @@ public class ClientContratService {
         if (contrat.getStatut() == StatutContrat.ACTIF || contrat.getStatut() == StatutContrat.EN_ATTENTE) {
             contrat.resilier();
             contratRepository.save(contrat);
+            echeancierService.annulerEcheancesFutures(contrat);
         }
     }
 
@@ -106,6 +110,7 @@ public class ClientContratService {
                     : LocalDate.now();
             contrat.renouveler(base.plusYears(1));
             contratRepository.save(contrat);
+            echeancierService.synchroniser(contrat);
         }
     }
 
@@ -156,6 +161,14 @@ public class ClientContratService {
             default -> throw new IllegalArgumentException("Action inconnue : " + action);
         }
         contratRepository.save(contrat);
+
+        // Échéancier : créé / complété à l'activation et au renouvellement,
+        // échéances futures annulées à la résiliation.
+        switch (action) {
+            case "activer", "renouveler" -> echeancierService.synchroniser(contrat);
+            case "resilier" -> echeancierService.annulerEcheancesFutures(contrat);
+            default -> { }
+        }
     }
 
     private String genererNumeroContrat() {

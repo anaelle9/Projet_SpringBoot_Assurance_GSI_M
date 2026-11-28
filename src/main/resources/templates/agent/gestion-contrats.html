@@ -20,6 +20,7 @@
                     <h1 class="page-title">Gestion des contrats &amp; garanties</h1>
                     <p class="page-subtitle">Recherchez un contrat, gérez son statut ou associez des garanties</p>
                 </div>
+                <a th:href="@{/agent/contrats/nouveau}" class="btn-action">+ Nouveau contrat</a>
             </div>
 
             <form th:action="@{/agent/contrats}" method="get" class="form-row" style="margin-bottom: 24px;">
@@ -56,7 +57,7 @@
                                 <span class="muted" th:text="${#numbers.formatDecimal(c.prime, 1, 2, 'POINT') + ' € / an'}">450.00 € / an</span>
                             </td>
                             <td>
-                                <strong th:text="${c.client.prenom + ' ' + c.client.nom}">Paul Durand</strong><br>
+                                <a th:href="@{/agent/clients/{id}(id=${c.client.id})}"><strong th:text="${c.client.prenom + ' ' + c.client.nom}">Paul Durand</strong></a><br>
                                 <span class="muted" th:text="${c.client.email}">client1@assurance.fr</span>
                             </td>
                             <td>
@@ -96,6 +97,9 @@
                             </td>
                             <td>
                                 <div class="action-links">
+                                    <a th:if="${c.statut.name() != 'RESILIE'}"
+                                       th:href="@{/agent/contrats/{id}/modifier(id=${c.id})}"
+                                       class="btn-action-secondary btn-small">Modifier</a>
                                     <form th:if="${c.statut.name() != 'ACTIF' && c.statut.name() != 'RESILIE'}"
                                           th:action="@{/agent/contrats}" method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="activer">

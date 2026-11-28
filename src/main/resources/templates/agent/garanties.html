@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garanties - Portail Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/navbar :: navbar('garanties')}"></div>
+
+    <div class="container wide">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Gestion des garanties</h1>
+                    <p class="page-subtitle">Créez, modifiez ou supprimez les couvertures proposées dans les contrats</p>
+                </div>
+            </div>
+
+            <!-- Création -->
+            <h2 class="section-title">Nouvelle garantie</h2>
+            <form th:action="@{/agent/garanties/creer}" method="post" style="margin-bottom: 28px;">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nom">Nom</label>
+                        <input type="text" id="nom" name="nom" class="form-control" maxlength="100" required
+                               placeholder="Ex : Accident, Bris de glace...">
+                    </div>
+                    <div class="form-group">
+                        <label for="montantPlafond">Plafond d'indemnisation (€)</label>
+                        <input type="number" id="montantPlafond" name="montantPlafond" class="form-control"
+                               min="0.01" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" class="form-control" rows="2"
+                              placeholder="Ce que couvre la garantie"></textarea>
+                </div>
+                <button type="submit" class="btn-action">+ Créer la garantie</button>
+            </form>
+
+            <!-- Liste -->
+            <h2 class="section-title">Garanties existantes</h2>
+            <p class="message-info">
+                Une garantie utilisée par au moins un contrat ne peut pas être supprimée :
+                retirez-la d'abord des contrats concernés depuis <a th:href="@{/agent/contrats}">la gestion des contrats</a>.
+            </p>
+
+            <div th:if="${#lists.isEmpty(lignes)}" class="empty-state">Aucune garantie.</div>
+
+            <div th:if="${!#lists.isEmpty(lignes)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Garantie</th>
+                            <th>Plafond</th>
+                            <th>Formules</th>
+                            <th>Contrats</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <th:block th:each="l : ${lignes}">
+                            <!-- Ligne en lecture -->
+                            <tr th:unless="${editId == l.garantie.id}">
+                                <td>
+                                    <strong th:text="${l.garantie.nom}">Responsabilité civile</strong><br>
+                                    <span class="texte-secondaire" th:text="${l.garantie.description}">Description</span>
+                                </td>
+                                <td class="montant" th:text="${#numbers.formatDecimal(l.garantie.montantPlafond, 1, 2, 'POINT') + ' €'}">1000.00 €</td>
+                                <td>
+                                    <span th:each="f, st : ${l.formules}" th:text="${f + (st.last ? '' : ', ')}">Auto</span>
+                                    <span th:if="${#lists.isEmpty(l.formules)}" class="muted">Aucune</span>
+                                </td>
+                                <td th:text="${l.nbContrats}">0</td>
+                                <td>
+                                    <div class="action-links">
+                                        <a th:href="@{/agent/garanties(edit=${l.garantie.id})}" class="btn-action-secondary btn-small">Modifier</a>
+                                        <form th:if="${l.nbContrats == 0}"
+                                              th:action="@{/agent/garanties/{id}/supprimer(id=${l.garantie.id})}" method="post" style="display:inline;"
+                                              onsubmit="return confirm('Supprimer définitivement cette garantie ?');">
+                                            <button type="submit" class="btn-resilier">Supprimer</button>
+                                        </form>
+                                        <span th:unless="${l.nbContrats == 0}" class="texte-secondaire">Utilisée</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Ligne en édition -->
+                            <tr th:if="${editId == l.garantie.id}" class="ligne-active">
+                                <td colspan="5">
+                                    <form th:action="@{/agent/garanties/{id}/modifier(id=${l.garantie.id})}" method="post">
+                                        <div class="form-grid">
+                                            <div class="form-group">
+                                                <label>Nom</label>
+                                                <input type="text" name="nom" class="form-control" maxlength="100" required th:value="${l.garantie.nom}">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Plafond (€)</label>
+                                                <input type="number" name="montantPlafond" class="form-control" min="0.01" step="0.01" required
+                                                       th:value="${l.garantie.montantPlafond}">
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Description</label>
+                                            <textarea name="description" class="form-control" rows="2" th:text="${l.garantie.description}"></textarea>
+                                        </div>
+                                        <div class="action-links">
+                                            <button type="submit" class="btn-action btn-small">Enregistrer</button>
+                                            <a th:href="@{/agent/garanties}" class="btn-action-secondary btn-small">Annuler</a>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        </th:block>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

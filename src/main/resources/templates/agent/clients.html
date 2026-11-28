@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clients - Portail Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/navbar :: navbar('clients')}"></div>
+
+    <div class="container wide">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Portefeuille clients</h1>
+                    <p class="page-subtitle">Consultez les assurés, leurs contrats, sinistres et paiements</p>
+                </div>
+                <a th:href="@{/agent/contrats/nouveau}" class="btn-action">+ Nouveau contrat</a>
+            </div>
+
+            <form th:action="@{/agent/clients}" method="get" class="form-row" style="margin-bottom: 24px;">
+                <div class="form-group">
+                    <label for="q">Rechercher (nom, prénom, email ou téléphone)</label>
+                    <input type="text" id="q" name="q" class="form-control" th:value="${q}"
+                           placeholder="Ex : Durand, client1@assurance.fr, 0601...">
+                </div>
+                <button type="submit" class="btn-action">Rechercher</button>
+                <a th:if="${!q.isEmpty()}" th:href="@{/agent/clients}" class="btn-action-secondary">Réinitialiser</a>
+            </form>
+
+            <div th:if="${#lists.isEmpty(clients)}" class="empty-state">
+                Aucun client ne correspond à votre recherche.
+            </div>
+
+            <div th:if="${!#lists.isEmpty(clients)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Contact</th>
+                            <th>Adresse</th>
+                            <th>Client depuis</th>
+                            <th>Contrats</th>
+                            <th>Compte</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="l : ${clients}">
+                            <td>
+                                <strong th:text="${l.client.prenom + ' ' + l.client.nom}">Paul Durand</strong>
+                            </td>
+                            <td>
+                                <span th:text="${l.client.email}">client1@assurance.fr</span><br>
+                                <span class="muted" th:text="${l.client.telephone != null ? l.client.telephone : '-'}">0601020301</span>
+                            </td>
+                            <td class="texte-secondaire" th:text="${l.client.adresse != null ? l.client.adresse : '-'}">1 rue de Paris</td>
+                            <td th:text="${l.client.dateCreation != null ? #temporals.format(l.client.dateCreation, 'dd/MM/yyyy') : '-'}">01/01/2026</td>
+                            <td>
+                                <strong th:text="${l.nbContratsActifs}">1</strong>
+                                <span class="muted" th:text="${'actif(s) / ' + l.nbContrats}">actif(s) / 1</span>
+                            </td>
+                            <td>
+                                <span th:if="${l.client.actif}" class="badge badge-ACTIF">ACTIF</span>
+                                <span th:unless="${l.client.actif}" class="badge badge-SUSPENDU">DÉSACTIVÉ</span>
+                            </td>
+                            <td>
+                                <div class="action-links">
+                                    <a th:href="@{/agent/clients/{id}(id=${l.client.id})}" class="btn-action btn-small">Fiche</a>
+                                    <a th:if="${l.client.actif}"
+                                       th:href="@{/agent/contrats/nouveau(clientId=${l.client.id})}"
+                                       class="btn-action-secondary btn-small">+ Contrat</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -29,9 +29,18 @@
 
         <!-- Liens AGENT -->
         <th:block sec:authorize="hasRole('AGENT')">
+            <a th:href="@{/agent/clients}"
+               th:classappend="${activePage == 'clients'} ? ' active'"
+               class="nav-link">Clients</a>
             <a th:href="@{/agent/contrats}"
                th:classappend="${activePage == 'contrats'} ? ' active'"
                class="nav-link">Contrats</a>
+            <a th:href="@{/agent/garanties}"
+               th:classappend="${activePage == 'garanties'} ? ' active'"
+               class="nav-link">Garanties</a>
+            <a th:href="@{/agent/paiements}"
+               th:classappend="${activePage == 'paiements'} ? ' active'"
+               class="nav-link">Paiements</a>
             <a th:href="@{/agent/sinistres}"
                th:classappend="${activePage == 'sinistres'} ? ' active'"
                class="nav-link">Sinistres</a>
@@ -51,9 +60,15 @@
             <a th:href="@{/admin/assurances}"
                th:classappend="${activePage == 'assurances'} ? ' active'"
                class="nav-link">Assurances</a>
+            <a th:href="@{/agent/clients}"
+               th:classappend="${activePage == 'clients'} ? ' active'"
+               class="nav-link">Clients</a>
             <a th:href="@{/agent/contrats}"
                th:classappend="${activePage == 'contrats'} ? ' active'"
                class="nav-link">Contrats</a>
+            <a th:href="@{/agent/paiements}"
+               th:classappend="${activePage == 'paiements'} ? ' active'"
+               class="nav-link">Paiements</a>
             <a th:href="@{/agent/sinistres}"
                th:classappend="${activePage == 'sinistres'} ? ' active'"
                class="nav-link">Sinistres</a>

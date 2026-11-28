@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiements - Portail Assurance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/navbar :: navbar('paiements')}"></div>
+
+    <div class="container wide">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Gestion des paiements</h1>
+                    <p class="page-subtitle">Enregistrez les règlements reçus, suivez les échéances et les impayés</p>
+                </div>
+            </div>
+
+            <!-- Indicateurs -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Encaissé</div>
+                    <div class="info-value" th:text="${#numbers.formatDecimal(resume.encaisse, 1, 2, 'POINT') + ' €'}">0.00 €</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">En attente</div>
+                    <div class="info-value" th:text="${#numbers.formatDecimal(resume.enAttente, 1, 2, 'POINT') + ' €'}">0.00 €</div>
+                </div>
+                <a class="info-item" th:href="@{/agent/paiements(filtre='EN_RETARD')}">
+                    <div class="info-label">Impayés en retard</div>
+                    <div class="info-value" th:style="${resume.nbEnRetard > 0} ? 'color:#b91c1c' : ''"
+                         th:text="${resume.nbEnRetard + ' (' + #numbers.formatDecimal(resume.enRetard, 1, 2, 'POINT') + ' €)'}">0 (0.00 €)</div>
+                </a>
+                <a class="info-item" th:href="@{/agent/paiements(filtre='ECHOUE')}">
+                    <div class="info-label">Paiements échoués</div>
+                    <div class="info-value" th:text="${resume.nbEchoues}">0</div>
+                </a>
+            </div>
+
+            <!-- Saisie manuelle -->
+            <details th:open="${contratIdPreselectionne != null}" style="margin-bottom: 24px;">
+                <summary class="btn-action" style="display:inline-block; cursor:pointer; list-style:none;">+ Enregistrer un paiement</summary>
+                <form th:action="@{/agent/paiements/nouveau}" method="post" style="margin-top: 16px;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="contratId">Contrat</label>
+                            <select id="contratId" name="contratId" class="form-control" required>
+                                <option value="">-- Choisir un contrat --</option>
+                                <option th:each="ct : ${contrats}" th:value="${ct.id}"
+                                        th:selected="${ct.id == contratIdPreselectionne}"
+                                        th:attr="data-mensualite=${#numbers.formatDecimal(ct.prime / 12.0, 1, 2, 'POINT')}"
+                                        th:text="${ct.numeroContrat + ' — ' + ct.client.prenom + ' ' + ct.client.nom + ' (' + ct.typeAssurance.nom + ', ' + ct.statut.name() + ')'}">CT-2026-001</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="montant">Montant (€)</label>
+                            <input type="number" id="montant" name="montant" class="form-control"
+                                   min="0.01" max="1000000" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dateEcheance">Date d'échéance</label>
+                            <input type="date" id="dateEcheance" name="dateEcheance" class="form-control"
+                                   th:value="${aujourdhui}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="modePaiement">Mode de paiement</label>
+                            <select id="modePaiement" name="modePaiement" class="form-control" required>
+                                <option th:each="m : ${modesPaiement}" th:value="${m.name()}"
+                                        th:text="${#strings.replace(m.name(), '_', ' ')}">VIREMENT</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label style="display:flex; gap:8px; align-items:center; font-size:14px;">
+                        <input type="checkbox" name="dejaEncaisse" value="true" checked>
+                        Paiement déjà reçu (encaissé aujourd'hui)
+                    </label>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-action">Enregistrer le paiement</button>
+                    </div>
+                </form>
+            </details>
+
+            <!-- Recherche & filtres -->
+            <form th:action="@{/agent/paiements}" method="get" class="form-row" style="margin-bottom: 16px;">
+                <input type="hidden" name="filtre" th:value="${filtre}">
+                <div class="form-group">
+                    <label for="q">Rechercher (N° contrat, référence, client)</label>
+                    <input type="text" id="q" name="q" class="form-control" th:value="${q}"
+                           placeholder="Ex : CT-2026-001, Durand, PAY-...">
+                </div>
+                <button type="submit" class="btn-action">Rechercher</button>
+                <a th:if="${!q.isEmpty() || !filtre.isEmpty()}" th:href="@{/agent/paiements}" class="btn-action-secondary">Réinitialiser</a>
+            </form>
+
+            <div class="action-links" style="margin-bottom: 16px;">
+                <a th:href="@{/agent/paiements(q=${q})}"
+                   th:class="${filtre == '' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">Tous</a>
+                <a th:href="@{/agent/paiements(q=${q}, filtre='EN_ATTENTE')}"
+                   th:class="${filtre == 'EN_ATTENTE' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">En attente</a>
+                <a th:href="@{/agent/paiements(q=${q}, filtre='EN_RETARD')}"
+                   th:class="${filtre == 'EN_RETARD' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">En retard</a>
+                <a th:href="@{/agent/paiements(q=${q}, filtre='A_VENIR')}"
+                   th:class="${filtre == 'A_VENIR' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">Échéances à venir</a>
+                <a th:href="@{/agent/paiements(q=${q}, filtre='VALIDE')}"
+                   th:class="${filtre == 'VALIDE' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">Encaissés</a>
+                <a th:href="@{/agent/paiements(q=${q}, filtre='ECHOUE')}"
+                   th:class="${filtre == 'ECHOUE' ? 'btn-action btn-small' : 'btn-action-secondary btn-small'}">Échoués</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(paiements)}" class="empty-state">
+                Aucun paiement ne correspond à cette sélection.
+            </div>
+
+            <div th:if="${!#lists.isEmpty(paiements)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Client</th>
+                            <th>Contrat</th>
+                            <th>Échéance</th>
+                            <th>Montant</th>
+                            <th>Mode</th>
+                            <th>Payé le</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${paiements}"
+                            th:with="enRetard=${p.statut.name() == 'EN_ATTENTE' && p.dateEcheance.isBefore(aujourdhui)}">
+                            <td style="white-space: nowrap;"><strong th:text="${p.identifiantTransaction}">PAY-CT-2026-001-01</strong></td>
+                            <td>
+                                <a th:href="@{/agent/clients/{id}(id=${p.contrat.client.id})}"
+                                   th:text="${p.contrat.client.prenom + ' ' + p.contrat.client.nom}">Paul Durand</a>
+                            </td>
+                            <td style="white-space: nowrap;">
+                                <span th:text="${p.contrat.numeroContrat}">CT-2026-001</span><br>
+                                <span class="muted" th:text="${p.contrat.typeAssurance.nom}">Auto</span>
+                            </td>
+                            <td th:text="${#temporals.format(p.dateEcheance, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td class="montant" th:text="${#numbers.formatDecimal(p.montant, 1, 2, 'POINT') + ' €'}">37.50 €</td>
+                            <td th:text="${p.statut.name() == 'VALIDE' ? #strings.replace(p.modePaiement.name(), '_', ' ') : '-'}">PRELEVEMENT</td>
+                            <td th:text="${p.datePaiement != null ? #temporals.format(p.datePaiement, 'dd/MM/yyyy') : '-'}">-</td>
+                            <td>
+                                <span th:if="${enRetard}" class="badge badge-ECHOUE">EN RETARD</span>
+                                <span th:unless="${enRetard}" class="badge" th:classappend="' badge-' + ${p.statut.name()}"
+                                      th:text="${#strings.replace(p.statut.name(), '_', ' ')}">VALIDE</span>
+                            </td>
+                            <td>
+                                <div th:fragment="actionsPaiement(p, retour)">
+                                    <div th:if="${p.statut.name() == 'EN_ATTENTE' || p.statut.name() == 'ECHOUE'}" class="action-links">
+                                        <form th:action="@{/agent/paiements/{id}/encaisser(id=${p.id})}" method="post" class="action-links">
+                                            <input type="hidden" name="retour" th:value="${retour}">
+                                            <select name="modePaiement" class="form-control" style="width:auto; padding:5px 8px; font-size:12px;" required>
+                                                <option th:each="m : ${modesPaiement}" th:value="${m.name()}"
+                                                        th:selected="${m.name() == p.modePaiement.name()}"
+                                                        th:text="${#strings.replace(m.name(), '_', ' ')}">PRELEVEMENT</option>
+                                            </select>
+                                            <button type="submit" class="btn-action btn-small">Encaisser</button>
+                                        </form>
+                                        <form th:if="${p.statut.name() == 'EN_ATTENTE'}"
+                                              th:action="@{/agent/paiements/{id}/echec(id=${p.id})}" method="post" style="display:inline;"
+                                              onsubmit="return confirm('Marquer ce paiement comme échoué (prélèvement rejeté, chèque impayé…) ?');">
+                                            <input type="hidden" name="retour" th:value="${retour}">
+                                            <button type="submit" class="btn-resilier">Échec</button>
+                                        </form>
+                                    </div>
+                                    <span th:unless="${p.statut.name() == 'EN_ATTENTE' || p.statut.name() == 'ECHOUE'}" class="muted">-</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Propose la mensualité du contrat choisi comme montant par défaut.
+        (function () {
+            const contrat = document.getElementById('contratId');
+            const montant = document.getElementById('montant');
+            if (!contrat || !montant) return;
+            function proposer() {
+                const opt = contrat.options[contrat.selectedIndex];
+                if (opt && opt.dataset.mensualite && !montant.dataset.modifie) {
+                    montant.value = opt.dataset.mensualite;
+                }
+            }
+            montant.addEventListener('input', function () { montant.dataset.modifie = '1'; });
+            contrat.addEventListener('change', proposer);
+            proposer();
+        })();
+    </script>
+
+</body>
+</html>
